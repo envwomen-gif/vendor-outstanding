@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPayeeBatchAction, savePayeesAction } from "@/app/actions";
-import { parseRupeesToPaise } from "@/lib/bank-csv";
+import { parseRupeesToPaise, payeeFileName } from "@/lib/bank-csv";
 import { formatDisplayDate, formatInr } from "@/lib/format";
 import type { PayeeKind } from "@/lib/payees";
 import type { InstantParty } from "@/lib/queries";
@@ -48,7 +48,11 @@ export function PayeeForm({
   const [rows, setRows] = useState<Row[]>(() => initialRows.map((r, i) => ({ ...r, id: i + 1 })));
   const [paidDate, setPaidDate] = useState(today);
   const [review, setReview] = useState(false);
-  const [fileName, setFileName] = useState(defaultFileName(today));
+  // The name follows the paid date until the person types a name of their own.
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const standardName = payeeFileName(kind, paidDate) || defaultFileName(today);
+  const fileName = typedName ?? standardName;
+  const setFileName = (value: string) => setTypedName(value === standardName ? null : value);
   const [error, setError] = useState<{ message: string; details?: string[] } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -279,7 +283,7 @@ export function PayeeForm({
       ) : null}
 
       <div className="card">
-        <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} />
+        <FileNameField value={fileName} onChange={setFileName} today={today} standardName={standardName} disabled={pending} />
       </div>
 
       <div className="bar" role="region" aria-label="Payments of this list">

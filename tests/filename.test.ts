@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/db";
 import { batch } from "@/db/schema";
-import { BankCsvError, normalizeCsvFileName, resolveCsvFileName } from "@/lib/bank-csv";
+import { BankCsvError, normalizeCsvFileName, payeeFileName, resolveCsvFileName } from "@/lib/bank-csv";
 import { createBatch } from "@/lib/batch/service";
 import { createInstantBatch } from "@/lib/batch/instant";
 import { refreshBene } from "@/lib/bene/service";
@@ -69,5 +69,19 @@ describe("batch file name", () => {
       createBatch(db, [{ billId: bill?.id as string, amountPaise: 100, paidDate: TODAY }], NOW, "a/b"),
     ).rejects.toThrow(BankCsvError);
     expect(await db.select().from(batch)).toHaveLength(0);
+  });
+});
+
+describe("payeeFileName", () => {
+  it("joins the tab word and the paid date", () => {
+    expect(payeeFileName("karigar", "2026-11-30")).toBe("KARIGAR30NOV26");
+    expect(payeeFileName("personal", "2026-12-01")).toBe("RENT01DEC26");
+    expect(normalizeCsvFileName(payeeFileName("personal", "2026-12-01"))).toEqual({ ok: true, name: "RENT01DEC26.csv" });
+  });
+
+  it("gives an empty text for a date that is not valid", () => {
+    expect(payeeFileName("karigar", "")).toBe("");
+    expect(payeeFileName("karigar", "2026-13-01")).toBe("");
+    expect(payeeFileName("karigar", "30/11/2026")).toBe("");
   });
 });
