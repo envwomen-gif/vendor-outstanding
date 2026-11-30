@@ -474,7 +474,7 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
                   {p.rows.map((b) => {
                     const s = rowState(b);
                     return (
-                      <li key={b.id} className={`bill${s.paid ? " selected" : ""}`}>
+                      <li key={b.id} className={`bill${s.paid ? " selected" : ""}${b.overdueDays > 0 ? " overdue" : ""}`}>
                         <input
                           data-row-check
                           type="checkbox"
@@ -488,7 +488,7 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
                         </div>
                         <div className="due">
                           {formatDisplayDate(b.dueDate)}
-                          {b.overdueDays > 0 ? <span className="badge warn">{b.overdueDays} days late</span> : <span className="badge">Not due</span>}
+                          {b.overdueDays > 0 ? <span className="badge bad"><span aria-hidden="true">▲ </span>{b.overdueDays} days late</span> : <span className="badge">Not due</span>}
                         </div>
                         <div className="num balance" title={`Adjusted ${formatInr(b.adjustedPaise)}`}>{formatInr(b.balancePaise)}</div>
                         <div className="pay">

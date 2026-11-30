@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AuthBanner, LogoutButton } from "@/components/AuthNav";
+import { NavLinks } from "@/components/NavLinks";
 import "./globals.css";
 
 export const metadata = { title: "Vendor Outstanding" };
@@ -12,14 +13,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AuthBanner />
         <nav>
           <strong>Vendor Outstanding</strong>
-          <a href="/">Payments</a>
-          <a href="/instant">Instant</a>
-          <a href="/personal">Personal</a>
-          <a href="/karigar">Karigar</a>
-          <a href="/import">Import</a>
-          <a href="/batches">Batches</a>
-          <a href="/bene">Bene Master</a>
-          <a href="/audit">Audit log</a>
+          <NavLinks />
           <span className="grow" />
           <LogoutButton />
         </nav>

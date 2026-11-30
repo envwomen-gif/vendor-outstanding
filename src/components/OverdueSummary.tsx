@@ -52,7 +52,7 @@ export function OverdueSummary({ bills }: { bills: OverdueBill[] }) {
     <>
       <button
         type="button"
-        className="stat stat-button"
+        className={`stat stat-button${bills.length > 0 ? " tone-bad" : " tone-ok"}`}
         disabled={bills.length === 0}
         onClick={() => dialogRef.current?.showModal()}
         aria-haspopup="dialog"
