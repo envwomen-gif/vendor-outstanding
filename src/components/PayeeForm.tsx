@@ -275,9 +275,12 @@ export function PayeeForm({
               <tr><td colSpan={4}><strong>Total</strong></td><td className="num"><strong>{formatInr(totalPaise)}</strong></td></tr>
             </tbody>
           </table>
-          <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} />
         </div>
       ) : null}
+
+      <div className="card">
+        <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} />
+      </div>
 
       <div className="bar" role="region" aria-label="Payments of this list">
         <div className="bar-row">

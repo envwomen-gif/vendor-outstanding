@@ -21,9 +21,10 @@ export async function PayeeScreen({ kind, title, intro }: { kind: PayeeKind; tit
     return {
       softwareName: r.softwareName,
       bankKey: key,
-      amount: String(r.amountPaise / 100),
-      reference: r.reference,
-      enabled: r.enabled,
+      amount: r.amountPaise === 0 ? "" : String(r.amountPaise / 100),
+      // Karigar lines always start not ticked and with no invoice no. The person ticks the ones to pay.
+      reference: kind === "karigar" ? "" : r.reference,
+      enabled: kind === "karigar" ? false : r.enabled,
     };
   });
 

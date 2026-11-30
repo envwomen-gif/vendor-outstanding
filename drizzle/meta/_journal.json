@@ -29,6 +29,13 @@
       "when": 1796022759295,
       "tag": "0003_payees",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796100000000,
+      "tag": "0004_all_karigars",
+      "breakpoints": true
     }
   ]
 }

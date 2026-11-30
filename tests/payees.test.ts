@@ -27,7 +27,10 @@ const row = (softwareName: string, amountPaise: number, reference = "") => ({
 describe("personal and karigar lists", () => {
   it("starts with the saved lists from the migration", async () => {
     expect(await listPayees(db, "personal")).toHaveLength(9);
-    expect(await listPayees(db, "karigar")).toHaveLength(7);
+    const karigars = await listPayees(db, "karigar");
+    expect(karigars).toHaveLength(27);
+    expect(karigars.every((k) => !k.enabled && k.reference === "")).toBe(true);
+    expect(new Set(karigars.map((k) => k.softwareName)).size).toBe(27);
     expect((await listPayees(db, "personal"))[0]?.amountPaise).toBe(44_280_000);
   });
 
@@ -69,7 +72,7 @@ describe("personal and karigar lists", () => {
 
   it("saves nothing when a line is not in Bene Master", async () => {
     await expect(createPayeeBatch(db, "karigar", [row("NOT A PARTY", 100_00)], "2026-11-23", NOW)).rejects.toBeInstanceOf(InstantPaymentError);
-    expect(await listPayees(db, "karigar")).toHaveLength(7);
+    expect(await listPayees(db, "karigar")).toHaveLength(27);
     expect(await db.select().from(batch)).toHaveLength(0);
   });
 
