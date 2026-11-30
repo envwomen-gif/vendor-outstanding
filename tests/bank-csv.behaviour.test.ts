@@ -162,20 +162,27 @@ describe("bills of one party with different bank accounts", () => {
   });
 });
 
-describe("long references", () => {
-  it("splits one vendor and date into several lines under 150 characters", () => {
-    const bills = Array.from({ length: 100 }, (_, i) => ({
-      beneficiaryName: "ACME",
-      paidDate: "2026-11-20",
-      refNo: `INV${String(i).padStart(6, "0")}`,
-      amountPaise: 10000,
-      ifsc: "HDFC0001234",
-      accountNumber: "123456789012",
-    }));
-    const result = buildBankCsv(bills, () => undefined);
-    expect(result.lines.length).toBeGreaterThan(1);
-    for (const line of result.lines) expect(line.reference.length).toBeLessThanOrEqual(150);
-    expect(result.lines.reduce((n, l) => n + l.billCount, 0)).toBe(100);
+describe("six bills per line", () => {
+  const bill = (i: number) => ({
+    beneficiaryName: "ACME",
+    paidDate: "2026-11-20",
+    refNo: `INV${String(i).padStart(6, "0")}`,
+    amountPaise: 10000,
+    ifsc: "HDFC0001234",
+    accountNumber: "123456789012",
+  });
+
+  it("splits 100 bills of one party and date into lines of 6, 6, ... and 4", () => {
+    const result = buildBankCsv(Array.from({ length: 100 }, (_, i) => bill(i)), () => undefined);
+    expect(result.lines).toHaveLength(17);
+    expect(result.lines.slice(0, 16).every((l) => l.billCount === 6)).toBe(true);
+    expect(result.lines[16]?.billCount).toBe(4);
+    expect(result.lines[0]?.reference).toBe("BN INV000000, INV000001, INV000002, INV000003, INV000004, INV000005");
     expect(result.totalPaise).toBe(100 * 10000);
+  });
+
+  it("keeps 6 bills on one line", () => {
+    const result = buildBankCsv(Array.from({ length: 6 }, (_, i) => bill(i)), () => undefined);
+    expect(result.lines).toHaveLength(1);
   });
 });
