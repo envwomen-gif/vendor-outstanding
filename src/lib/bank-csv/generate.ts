@@ -143,10 +143,12 @@ function groupBills(bills: readonly PaidBill[]): Group[] {
 /**
  * Build the bank CSV. This function is pure. It never changes the template.
  * It throws a BankCsvError when a payment cannot go to the bank.
+ * `options.productCode` replaces the payment type (column B, "ACH" in the template). Only Karigar files use it.
  */
 export function buildBankCsv(
   bills: readonly PaidBill[],
   lookup: BeneficiaryLookup,
+  options: { readonly productCode?: string } = {},
 ): BankCsv {
   if (bills.length === 0) {
     throw new BankCsvError("NO_BILLS", "No paid bills. A bank file needs at least one payment.");
@@ -195,7 +197,7 @@ export function buildBankCsv(
     out += toLine(
       new Map<number, string>([
         [p.recordType.index, p.recordType.value],
-        [p.productCode.index, p.productCode.value],
+        [p.productCode.index, options.productCode ?? p.productCode.value],
         [p.paymentMode.index, p.paymentMode.value],
         [p.channel.index, p.channel.value],
         [p.branch.index, p.branch.value],
