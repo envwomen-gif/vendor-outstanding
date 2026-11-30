@@ -161,3 +161,21 @@ describe("bills of one party with different bank accounts", () => {
     expect(result.lines[0]?.reference).toBe("BN R, S");
   });
 });
+
+describe("long references", () => {
+  it("splits one vendor and date into several lines under 150 characters", () => {
+    const bills = Array.from({ length: 100 }, (_, i) => ({
+      beneficiaryName: "ACME",
+      paidDate: "2026-11-20",
+      refNo: `INV${String(i).padStart(6, "0")}`,
+      amountPaise: 10000,
+      ifsc: "HDFC0001234",
+      accountNumber: "123456789012",
+    }));
+    const result = buildBankCsv(bills, () => undefined);
+    expect(result.lines.length).toBeGreaterThan(1);
+    for (const line of result.lines) expect(line.reference.length).toBeLessThanOrEqual(150);
+    expect(result.lines.reduce((n, l) => n + l.billCount, 0)).toBe(100);
+    expect(result.totalPaise).toBe(100 * 10000);
+  });
+});
