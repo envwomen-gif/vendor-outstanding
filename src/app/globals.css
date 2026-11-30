@@ -1,0 +1,111 @@
+:root { --bg:#fafaf9; --fg:#1c1917; --muted:#78716c; --line:#e7e5e4; --card:#fff; --accent:#1d4ed8; --warn:#b45309; --warnbg:#fffbeb; --bad:#b91c1c; --badbg:#fef2f2; --ok:#15803d; --hint:#1e40af; --hintbg:#eff6ff; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0c0a09; --fg:#f5f5f4; --muted:#a8a29e; --line:#292524; --card:#1c1917; --accent:#60a5fa; --warn:#fbbf24; --warnbg:#2a2005; --bad:#f87171; --badbg:#2a0a0a; --ok:#4ade80; --hint:#93c5fd; --hintbg:#0b1a33; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,sans-serif; }
+nav { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--card); flex-wrap:wrap; }
+nav a { color:var(--fg); text-decoration:none; } nav a:hover { color:var(--accent); } nav .grow { flex:1; }
+main { padding:24px; max-width:1400px; margin:0 auto; }
+h1 { font-size:22px; margin:0 0 16px; } h2 { font-size:17px; margin:24px 0 8px; }
+.banner { background:var(--warnbg); color:var(--warn); padding:8px 24px; font-size:13px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+table { border-collapse:collapse; width:100%; background:var(--card); } th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-size:12px; color:var(--muted); text-transform:uppercase; position:sticky; top:0; background:var(--card); }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+button, .button { font:inherit; padding:6px 14px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; text-decoration:none; display:inline-block; }
+button.primary { background:var(--accent); border-color:var(--accent); color:#fff; } button:disabled { opacity:.5; cursor:not-allowed; }
+input, select { font:inherit; padding:5px 8px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+input.amount { width:110px; text-align:right; }
+.row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+.muted { color:var(--muted); } .bad { color:var(--bad); } .ok { color:var(--ok); }
+.issue { padding:8px 12px; border-radius:6px; margin:6px 0; font-size:14px; }
+.issue.block { background:var(--badbg); color:var(--bad); } .issue.warning { background:var(--warnbg); color:var(--warn); } .issue.suggestion { background:var(--hintbg); color:var(--hint); }
+.tag { font-size:12px; padding:1px 6px; border-radius:4px; border:1px solid var(--line); } .tag.bad { border-color:var(--bad); }
+tr.selected { background:var(--hintbg); }
+
+/* ---------- Payments screen ---------- */
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.small { font-size:12px; }
+.warn-text { color:var(--warn); }
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:16px; }
+.stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; display:flex; flex-direction:column; gap:2px; }
+.stat strong { font-size:22px; font-variant-numeric:tabular-nums; }
+.toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:12px 0; position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0; }
+.search { flex:1 1 260px; min-width:200px; }
+.field { display:flex; flex-direction:column; gap:2px; font-size:12px; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { border-radius:999px; padding:4px 12px; font-size:13px; }
+.chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+.chip .count { margin-left:6px; opacity:.8; font-variant-numeric:tabular-nums; }
+.parties { display:flex; flex-direction:column; gap:12px; padding-bottom:96px; }
+.party { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.party-head { display:flex; gap:12px; align-items:center; padding:8px 12px; background:color-mix(in srgb, var(--line) 35%, var(--card)); }
+.party-name { border:0; background:none; padding:0; font-weight:600; text-align:left; }
+.bills { list-style:none; margin:0; padding:0; }
+.bill { display:grid; grid-template-columns:28px minmax(150px,1.2fr) minmax(170px,1fr) 110px minmax(270px,1.4fr) minmax(200px,1.2fr); gap:12px; align-items:center; padding:8px 12px; border-top:1px solid var(--line); }
+.bill.selected { background:var(--hintbg); }
+.bill .num { text-align:right; font-variant-numeric:tabular-nums; }
+.bill .pay { display:flex; gap:8px; align-items:center; }
+
+.custom-date { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+.badge { font-size:12px; padding:1px 8px; border-radius:999px; border:1px solid var(--line); margin-left:8px; color:var(--muted); white-space:nowrap; }
+.badge.warn { color:var(--warn); border-color:var(--warn); }
+.badge.bad { color:var(--bad); border-color:var(--bad); margin-left:0; }
+.bank select { max-width:100%; }
+.needs-choice { border-color:var(--warn); }
+.bank-ok { font-size:13px; }
+.empty { padding:32px; text-align:center; color:var(--muted); }
+.bar { position:fixed; left:0; right:0; bottom:0; z-index:10; background:var(--card); border-top:1px solid var(--line); box-shadow:0 -4px 16px rgba(0,0,0,.08); }
+.bar-row { display:flex; justify-content:space-between; gap:16px; align-items:center; flex-wrap:wrap; padding:10px 24px; }
+.bar-actions { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
+.sheet { max-height:45vh; overflow:auto; padding:12px 24px; border-bottom:1px solid var(--line); }
+.hints summary { cursor:pointer; color:var(--hint); font-size:14px; margin:6px 0; }
+.quick { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px; }
+.quick-date { display:inline-flex; gap:6px; align-items:center; }
+.quick .hint { margin-left:auto; font-size:13px; }
+.dropzone { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; background:rgba(29,78,216,.18); border:3px dashed var(--accent); font-size:22px; font-weight:600; color:var(--fg); pointer-events:none; }
+@media (max-width: 1100px) {
+  .bill { grid-template-columns:28px 1fr 1fr; grid-template-areas:"check doc due" "check bal pay" "check bank bank"; align-items:start; }
+  .bill > input[type="checkbox"] { grid-area:check; margin-top:4px; }
+  .bill .doc { grid-area:doc; } .bill .due { grid-area:due; } .bill .balance { grid-area:bal; text-align:left; }
+  .bill .pay { grid-area:pay; flex-wrap:wrap; } .bill .bank { grid-area:bank; }
+}
+@media (max-width: 600px) {
+  main { padding:12px; } nav { padding:10px 12px; } .bar-row, .sheet { padding:8px 12px; } .quick .hint { margin-left:0; }
+}
+@media (prefers-reduced-motion: no-preference) { button, .chip { transition: background-color .12s, border-color .12s; } }
+
+.datefield { position:relative; display:inline-block; }
+.datefield-button { display:inline-flex; align-items:center; justify-content:space-between; gap:8px; min-width:130px; font-variant-numeric:tabular-nums; background:var(--bg); }
+.datefield-native { position:absolute; left:0; bottom:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+.datefield-icon { color:var(--muted); font-size:11px; }
+
+/* Overdue card and its party-wise table */
+.stat-button { text-align:left; cursor:pointer; font:inherit; color:inherit; }
+.stat-button:hover:not(:disabled) { border-color:var(--accent); }
+.overdue-dialog { width:min(1100px, calc(100vw - 32px)); max-height:calc(100vh - 48px); padding:16px; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); }
+.overdue-dialog::backdrop { background:rgb(0 0 0 / .5); }
+.overdue-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-start; margin-bottom:12px; }
+.overdue-head h2 { margin:0 0 4px; }
+.overdue-head p { margin:0; }
+.overdue-dialog .row { display:flex; gap:8px; flex-wrap:wrap; }
+.overdue-scroll { overflow:auto; max-height:calc(100vh - 160px); }
+.overdue-party { background:color-mix(in srgb, var(--line) 35%, var(--card)); }
+.overdue-total td { border-bottom:2px solid var(--line); }
+
+/* Instant payments */
+.instant-rows { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+.instant-row { display:grid; grid-template-columns:24px minmax(220px,1.4fr) minmax(220px,1.4fr) 130px minmax(160px,1fr) auto; gap:12px; align-items:end; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+.instant-row.has-problem { border-color:var(--bad); }
+.instant-row .n { align-self:center; }
+.instant-row .problem { grid-column:2 / -1; }
+.instant-row input:not(.amount), .instant-row select { width:100%; }
+@media (max-width: 900px) {
+  .instant-row { grid-template-columns:1fr; }
+  .instant-row .problem { grid-column:1; }
+}
+
+/* File name step */
+.filename { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 12px; margin-top:12px; }
+.filename-input { display:flex; align-items:center; gap:4px; }
+.filename-input input { width:min(420px, 60vw); }
+.filename .small { flex-basis:100%; }
+button.link { border:0; background:none; padding:0; color:var(--accent); text-decoration:underline; }

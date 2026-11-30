@@ -97,3 +97,47 @@ describe("buildFifo (PAYMENTS DUE FIFO QUERY port)", () => {
     expect(rejected[0]?.reason).toContain("Amount not valid");
   });
 });
+
+describe("export quirks", () => {
+  it("drops the header row quietly but reports other bad dates", () => {
+    const bad = ["Z", "PURC", "DOC-9", "01-Nov-2026", "", "tomorrow", "", "", "0", "1", "0", "5", ""];
+    const { bills, rejected } = buildFifo(buildSortedData([HEADER, bad, AJAY]));
+    expect(bills.map((b) => b.docNo)).toEqual(["003280/25-26"]);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0]?.reason).toContain("Date not valid");
+  });
+  it("removes float noise from numbers in xlsx files", () => {
+    const row = ["X", "PURC", "D1", "24-Oct-2026", "", "23-Nov-2026", "", "", 26, 1000, 10, 69094.00000000001, ""];
+    const { bills } = buildFifo(buildSortedData([row]));
+    expect(bills[0]?.balancePaise).toBe(6909400);
+  });
+});
+
+describe("dates the sheet shows in other forms", () => {
+  it("reads a day without a leading zero", () => {
+    expect(parseDddMmmYyyyToIso("8-Nov-2026")).toBe("2026-11-08");
+  });
+
+  it("reads full and long month names", () => {
+    expect(parseDddMmmYyyyToIso("29-October-2026")).toBe("2026-10-29");
+    expect(parseDddMmmYyyyToIso("17-September-2026")).toBe("2026-09-17");
+    expect(parseDddMmmYyyyToIso("13-January-2027")).toBe("2027-01-13");
+  });
+
+  it("reads month-day only when the day part is above 12", () => {
+    expect(parseDddMmmYyyyToIso("10-29-2026")).toBe("2026-10-29");
+    expect(parseDddMmmYyyyToIso("08-11-2026")).toBe("2026-11-08");
+  });
+
+  it("still rejects dates that do not exist or are not dates", () => {
+    expect(parseDddMmmYyyyToIso("31-Feb-2026")).toBeUndefined();
+    expect(parseDddMmmYyyyToIso("8-Foo-2026")).toBeUndefined();
+    expect(parseDddMmmYyyyToIso("45-45-2026")).toBeUndefined();
+    expect(parseDddMmmYyyyToIso("")).toBeUndefined();
+  });
+
+  it("formats the same dates to dd-MMM-yyyy", () => {
+    expect(formatToDddMmmYyyy("8-November-2026")).toBe("08-Nov-2026");
+    expect(formatToDddMmmYyyy("10-29-2026")).toBe("29-Oct-2026");
+  });
+});

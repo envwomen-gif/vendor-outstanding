@@ -138,6 +138,30 @@ describe("helpers", () => {
   });
 });
 
+describe("bills of one party with different bank accounts", () => {
+  const lookup = () => undefined;
+  const base = { beneficiaryName: "TWIN", paidDate: "2026-11-19", refNo: "R", amountPaise: 100000 };
+
+  it("go on two lines, and the chosen account is used without the lookup", () => {
+    const result = buildBankCsv(
+      [
+        { ...base, ifsc: "HDFC0000410", accountNumber: "50100055074872" },
+        { ...base, ifsc: "HDFC0000410", accountNumber: "50100099999999" },
+      ],
+      lookup,
+    );
+    expect(result.lines).toHaveLength(2);
+    expect(result.lines.map((l) => l.accountNumber)).toEqual(["50100055074872", "50100099999999"]);
+  });
+
+  it("stay on one line when the account is the same", () => {
+    const account = { ifsc: "HDFC0000410", accountNumber: "50100055074872" };
+    const result = buildBankCsv([{ ...base, ...account }, { ...base, ...account, refNo: "S" }], lookup);
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0]?.reference).toBe("BN R, S");
+  });
+});
+
 describe("long references", () => {
   it("splits one vendor and date into several lines under 150 characters", () => {
     const bills = Array.from({ length: 100 }, (_, i) => ({
@@ -145,9 +169,10 @@ describe("long references", () => {
       paidDate: "2026-11-20",
       refNo: `INV${String(i).padStart(6, "0")}`,
       amountPaise: 10000,
+      ifsc: "HDFC0001234",
+      accountNumber: "123456789012",
     }));
-    const lookup = () => ({ ifsc: "HDFC0001234", accountNumber: "123456789012" }) as never;
-    const result = buildBankCsv(bills, lookup);
+    const result = buildBankCsv(bills, () => undefined);
     expect(result.lines.length).toBeGreaterThan(1);
     for (const line of result.lines) expect(line.reference.length).toBeLessThanOrEqual(150);
     expect(result.lines.reduce((n, l) => n + l.billCount, 0)).toBe(100);

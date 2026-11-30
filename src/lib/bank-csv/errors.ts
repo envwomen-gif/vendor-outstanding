@@ -5,7 +5,8 @@ export type CsvErrorCode =
   | "MISSING_BENEFICIARY"
   | "INVALID_IFSC"
   | "INVALID_ACCOUNT_NUMBER"
-  | "NON_POSITIVE_TOTAL";
+  | "NON_POSITIVE_TOTAL"
+  | "INVALID_FILE_NAME";
 
 /** Error with a code that the screen can map to a clear message. */
 export class BankCsvError extends Error {
