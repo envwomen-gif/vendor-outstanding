@@ -12,6 +12,9 @@ import { formatInr } from "@/lib/format";
 export const INSTANT_MAX_LINES = 50;
 /** Highest amount of one line: ₹10 crore. A bigger number is almost always a typing error. */
 export const INSTANT_MAX_PAISE = 10_00_00_000_00;
+/** Payment type (column B of the bank file) for Karigar payments. */
+export const KARIGAR_PRODUCT_CODE = "PAY";
+
 /** Longest reference text. The bank column has limited space. */
 export const INSTANT_MAX_REFERENCE = 60;
 
@@ -137,7 +140,12 @@ export async function createInstantBatch(
 
   let result;
   try {
-    result = buildBankCsv(paid, (name) => lookup.bankDetails(name));
+    result = buildBankCsv(
+      paid,
+      (name) => lookup.bankDetails(name),
+      // Karigar files use the payment type PAY. All other files keep ACH.
+      kind === "karigar" ? { productCode: KARIGAR_PRODUCT_CODE } : {},
+    );
   } catch (error) {
     if (error instanceof BankCsvError) throw new InstantPaymentError(error.message);
     throw error;

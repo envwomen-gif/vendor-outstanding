@@ -80,6 +80,17 @@ describe("personal and karigar lists", () => {
     expect(await listPayees(db, "personal")).toHaveLength(9);
   });
 
+  it("uses the payment type PAY for Karigar files and ACH for Personal files", async () => {
+    const typeOf = async (id: string) => {
+      const [b] = await db.select().from(batch).where(eq(batch.id, id));
+      return (b?.csv ?? "").split("\n").filter((l) => l !== "").slice(1, -1).map((l) => l.split(",")[1]);
+    };
+    const karigar = await createPayeeBatch(db, "karigar", [row("MOHSHIN AKHTAR", 1_000_00)], "2026-11-02", NOW);
+    const personal = await createPayeeBatch(db, "personal", [row("MOHSHIN AKHTAR", 1_000_00)], "2026-11-02", NOW);
+    expect(await typeOf(karigar.batchId)).toEqual(["PAY"]);
+    expect(await typeOf(personal.batchId)).toEqual(["ACH"]);
+  });
+
   it("saves nothing when a line is not in Bene Master", async () => {
     await expect(createPayeeBatch(db, "karigar", [row("NOT A PARTY", 100_00)], "2026-11-23", NOW)).rejects.toBeInstanceOf(InstantPaymentError);
     expect(await listPayees(db, "karigar")).toHaveLength(27);
