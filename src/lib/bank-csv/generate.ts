@@ -76,17 +76,8 @@ function toLine(fields: ReadonlyMap<number, string>): string {
   return cells.join(",") + TEMPLATE.lineEnding;
 }
 
-/** The bank rejects a reference longer than this. We stay under it, with the "BN " prefix counted. */
-export const MAX_REFERENCE_LENGTH = 150;
-
-function referenceLength(refNos: readonly string[]): number {
-  if (refNos.length === 0) return 0;
-  return (
-    TEMPLATE.referencePrefix.length +
-    refNos.reduce((sum, ref) => sum + ref.length, 0) +
-    (refNos.length - 1) * TEMPLATE.referenceSeparator.length
-  );
-}
+/** One CSV line covers at most this many bills. More bills of the same party and date go on a new line. */
+export const MAX_BILLS_PER_LINE = 6;
 
 interface Group {
   readonly paidDate: string;
@@ -99,8 +90,8 @@ interface Group {
 
 /**
  * Group by (paid date, bank account name, chosen account). The order of first appearance stays.
- * When the reference of a group would pass MAX_REFERENCE_LENGTH, a new group
- * (a new CSV line) starts. One Ref No that is longer than the limit alone stays on its own line.
+ * When a group already has MAX_BILLS_PER_LINE bills, a new group
+ * (a new CSV line) starts. This keeps the reference short for the bank.
  */
 function groupBills(bills: readonly PaidBill[]): Group[] {
   const all: Group[] = [];
@@ -120,14 +111,7 @@ function groupBills(bills: readonly PaidBill[]): Group[] {
         : undefined;
     const key = [bill.paidDate, bill.beneficiaryName, bank?.ifsc ?? "", bank?.accountNumber ?? ""].join("\u0000");
     let group = groups.get(key);
-    if (
-      group &&
-      bill.refNo !== "" &&
-      group.refNos.length > 0 &&
-      referenceLength([...group.refNos, bill.refNo]) > MAX_REFERENCE_LENGTH
-    ) {
-      group = undefined;
-    }
+    if (group && group.billCount >= MAX_BILLS_PER_LINE) group = undefined;
     if (!group) {
       group = {
         paidDate: bill.paidDate,
