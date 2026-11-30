@@ -22,6 +22,13 @@
       "when": 1795426877701,
       "tag": "0002_instant_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796022759295,
+      "tag": "0003_payees",
+      "breakpoints": true
     }
   ]
 }

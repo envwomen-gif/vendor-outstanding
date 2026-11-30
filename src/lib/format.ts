@@ -43,3 +43,17 @@ export function formatDisplayDateTime(value: Date | string | number): string {
   const monthName = month.charAt(0).toUpperCase() + month.slice(1).toLowerCase();
   return `${get("day")}-${monthName}-${get("year")}, ${get("hour")}:${get("minute")} ${get("dayPeriod").toLowerCase()}`;
 }
+
+/** Short label of a batch kind, for the tag in the batch lists. */
+export function kindLabel(kind: string): string {
+  switch (kind) {
+    case "instant":
+      return "Instant";
+    case "personal":
+      return "Personal";
+    case "karigar":
+      return "Karigar";
+    default:
+      return "Bills";
+  }
+}

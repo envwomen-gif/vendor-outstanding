@@ -20,6 +20,8 @@ export interface PaidBill {
    */
   readonly ifsc?: string;
   readonly accountNumber?: string;
+  /** When true, this bill is never joined with another one. It always has its own bank line. */
+  readonly separate?: boolean;
 }
 
 /** Returns the bank details of a name, or undefined. The first Bene Master row wins. */
@@ -96,6 +98,7 @@ interface Group {
 function groupBills(bills: readonly PaidBill[]): Group[] {
   const all: Group[] = [];
   const groups = new Map<string, Group>();
+  let separateCount = 0;
   for (const bill of bills) {
     if (!Number.isSafeInteger(bill.amountPaise)) {
       throw new BankCsvError(
@@ -109,7 +112,13 @@ function groupBills(bills: readonly PaidBill[]): Group[] {
       bill.ifsc !== undefined && bill.accountNumber !== undefined
         ? { ifsc: bill.ifsc, accountNumber: bill.accountNumber }
         : undefined;
-    const key = [bill.paidDate, bill.beneficiaryName, bank?.ifsc ?? "", bank?.accountNumber ?? ""].join("\u0000");
+    const key = [
+      bill.paidDate,
+      bill.beneficiaryName,
+      bank?.ifsc ?? "",
+      bank?.accountNumber ?? "",
+      bill.separate ? `separate-${separateCount++}` : "",
+    ].join("\u0000");
     let group = groups.get(key);
     if (group && group.billCount >= MAX_BILLS_PER_LINE) group = undefined;
     if (!group) {
