@@ -24,3 +24,20 @@ export function normalizeCsvFileName(input: string): FileNameResult {
   }
   return { ok: true, name: `${base}.csv` };
 }
+
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+/** Words at the start of the standard file name of each payee tab. */
+const PAYEE_FILE_PREFIX = { personal: "RENT", karigar: "KARIGAR" } as const;
+
+/**
+ * Standard file name of a Personal or Karigar file, without ".csv".
+ * It is the tab word and the paid date: KARIGAR30NOV26, RENT01DEC26.
+ * Returns an empty text when the date is not a valid ISO date (YYYY-MM-DD).
+ */
+export function payeeFileName(kind: keyof typeof PAYEE_FILE_PREFIX, paidDateIso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(paidDateIso);
+  const month = m ? MONTHS[Number(m[2]) - 1] : undefined;
+  if (!m || !month) return "";
+  return `${PAYEE_FILE_PREFIX[kind]}${m[3]}${month}${m[1]?.slice(2)}`;
+}

@@ -17,13 +17,17 @@ export function FileNameField({
   value,
   onChange,
   today,
+  standardName,
   disabled,
 }: {
   value: string;
   onChange: (value: string) => void;
   today: string;
+  /** The standard name of this screen. It is the name of the day when left out. */
+  standardName?: string;
   disabled?: boolean;
 }) {
+  const standard = standardName && standardName !== "" ? standardName : defaultFileName(today);
   const result = normalizeCsvFileName(value);
   return (
     <div className="filename">
@@ -43,7 +47,7 @@ export function FileNameField({
           <span className="muted">.csv</span>
         </span>
       </label>
-      <button type="button" className="link" disabled={disabled || value === defaultFileName(today)} onClick={() => onChange(defaultFileName(today))}>
+      <button type="button" className="link" disabled={disabled || value === standard} onClick={() => onChange(standard)}>
         Use the standard name
       </button>
       {!result.ok ? <div className="bad small" role="alert">{result.message}</div> : <div className="muted small">The file is saved as {result.name}</div>}
