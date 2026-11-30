@@ -19,6 +19,7 @@ export function FileNameField({
   today,
   standardName,
   compact,
+  resetLabel = "Use the standard name",
   disabled,
 }: {
   value: string;
@@ -28,6 +29,8 @@ export function FileNameField({
   standardName?: string;
   /** Smaller layout for the action bar, next to the download button. */
   compact?: boolean;
+  /** Text of the button that puts the standard name back. */
+  resetLabel?: string;
   disabled?: boolean;
 }) {
   const standard = standardName && standardName !== "" ? standardName : defaultFileName(today);
@@ -51,7 +54,7 @@ export function FileNameField({
         </span>
       </label>
       <button type="button" className="link" disabled={disabled || value === standard} onClick={() => onChange(standard)}>
-        Use the standard name
+        {resetLabel}
       </button>
       {!result.ok ? <div className="bad small" role="alert">{result.message}</div> : <div className="muted small">The file is saved as {result.name}</div>}
     </div>

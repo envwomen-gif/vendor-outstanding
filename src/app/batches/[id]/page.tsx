@@ -27,7 +27,7 @@ export default async function BatchPage({
         {batch.kind !== "bills" ? <><span className="tag">{kindLabel(batch.kind)}</span> {payments.length} payments, </> : <>{batch.billCount} bills, </>}{batch.lineCount} bank lines, total {formatInr(batch.totalPaise)}. SHA-256: <code>{batch.csvSha256.slice(0, 16)}…</code>
         {batch.status === "voided" ? <> <span className="tag bad">Undone: {batch.voidReason}</span></> : null}
       </p>
-      <BatchActions batchId={batch.id} voided={batch.status === "voided"} autoDownload={download === "1"} />
+      <BatchActions batchId={batch.id} voided={batch.status === "voided"} autoDownload={download === "1"} fileName={batch.fileName} />
       <table>
         <thead><tr><th>Paid date</th><th>Party</th><th>Bill</th><th>Ref no</th><th>IFSC</th><th>Account no</th><th className="num">Amount</th></tr></thead>
         <tbody>
