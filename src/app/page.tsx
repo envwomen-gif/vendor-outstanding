@@ -13,7 +13,7 @@ export default async function PaymentsPage() {
     <>
       <h1>Payments due</h1>
       <div className="summary">
-        <div className="stat"><span className="muted">Open bills</span><strong>{bills.length}</strong><span className="muted">{parties} parties</span></div>
+        <div className="stat tone-info"><span className="muted">Open bills</span><strong>{bills.length}</strong><span className="muted">{parties} parties</span></div>
         <div className="stat"><span className="muted">Total to pay</span><strong>{formatInr(total)}</strong></div>
         <OverdueSummary
           bills={overdue.map((b) => ({
