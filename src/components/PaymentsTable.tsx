@@ -19,6 +19,8 @@ interface RowState {
   bankKey: string | undefined;
   /** A date for this bill only. When it is empty, the bill follows the default date. */
   paidDate: string | undefined;
+  /** A ref no that the person types. It is added to the ref no of the bill in the bank file. */
+  manualRef: string;
 }
 
 type Filter = "all" | "overdue" | "attention";
@@ -101,7 +103,7 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
   const fileRef = useRef<HTMLInputElement>(null);
 
   function rowState(b: OpenBillRow): RowState {
-    return state[b.id] ?? { paid: false, amount: rupeesText(b.balancePaise), bankKey: b.bank.defaultKey, paidDate: undefined };
+    return state[b.id] ?? { paid: false, amount: rupeesText(b.balancePaise), bankKey: b.bank.defaultKey, paidDate: undefined, manualRef: "" };
   }
   /** Any change in the bills makes an old check wrong, so the check is closed. */
   function invalidate() {
@@ -178,7 +180,13 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
         setError({ message: `${b.account}, bill ${b.docNo}: the amount "${s.amount}" is not valid. Use numbers, with 2 decimals at most.` });
         return null;
       }
-      selections.push({ billId: b.id, amountPaise, paidDate: dateOf(s), ...(s.bankKey ? { bankKey: s.bankKey } : {}) });
+      selections.push({
+        billId: b.id,
+        amountPaise,
+        paidDate: dateOf(s),
+        ...(s.bankKey ? { bankKey: s.bankKey } : {}),
+        ...(s.manualRef.trim() !== "" ? { manualRef: s.manualRef.trim() } : {}),
+      });
     }
     return selections;
   }
@@ -493,6 +501,14 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
                                 onChange={(e) => update(b, { amount: e.target.value })}
                                 aria-label={`Amount: ${b.account} ${b.docNo}`}
                               />
+                              <input
+                                className="manual-ref"
+                                value={s.manualRef}
+                                maxLength={60}
+                                placeholder="Add ref no"
+                                onChange={(e) => update(b, { manualRef: e.target.value })}
+                                aria-label={`Extra ref no: ${b.account} ${b.docNo}`}
+                              />
                               <DateField
                                 label={`Paid date: ${b.account} ${b.docNo}`}
                                 value={dateOf(s)}
@@ -548,7 +564,6 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
                 </tbody>
               </table>
             ) : null}
-            {evaluation && evaluation.canCreate ? <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} /> : null}
             {hints.length > 0 ? (
               <details className="hints">
                 <summary>{hints.length} {hints.length === 1 ? "suggestion" : "suggestions"}</summary>
@@ -576,6 +591,9 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
                       ? `${blocks.length} ${blocks.length === 1 ? "problem" : "problems"} to fix`
                       : `${evaluation.lines.length} bank ${evaluation.lines.length === 1 ? "line" : "lines"} · ${formatInr(evaluation.totalPaise)}`}
                 </span>
+                {evaluation && evaluation.canCreate ? (
+                  <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} compact />
+                ) : null}
                 <button type="button" onClick={() => { setEvaluation(null); setSheetOpen(false); }}>Back</button>
                 <button ref={confirmRef} type="button" className="primary" disabled={pending || evaluation === null || blocked || !isFileNameValid(fileName)} onClick={done}>
                   {pending && evaluation !== null ? "Making the file…" : "Confirm and download"}

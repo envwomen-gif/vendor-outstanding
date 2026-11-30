@@ -18,6 +18,7 @@ export function FileNameField({
   onChange,
   today,
   standardName,
+  compact,
   disabled,
 }: {
   value: string;
@@ -25,12 +26,14 @@ export function FileNameField({
   today: string;
   /** The standard name of this screen. It is the name of the day when left out. */
   standardName?: string;
+  /** Smaller layout for the action bar, next to the download button. */
+  compact?: boolean;
   disabled?: boolean;
 }) {
   const standard = standardName && standardName !== "" ? standardName : defaultFileName(today);
   const result = normalizeCsvFileName(value);
   return (
-    <div className="filename">
+    <div className={compact ? "filename compact" : "filename"}>
       <label className="field">
         <span className="muted">File name</span>
         <span className="filename-input">

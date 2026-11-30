@@ -6,7 +6,7 @@ import { writeAudit } from "@/lib/audit";
 import { buildBankCsv, resolveCsvFileName } from "@/lib/bank-csv";
 import { loadBeneLookup } from "@/lib/bene/service";
 import { todayInIndia } from "@/lib/format";
-import { type BillInfo, type Evaluation, type Selection, evaluateSelection } from "./evaluate";
+import { type BillInfo, type Evaluation, type Selection, evaluateSelection, refForBank } from "./evaluate";
 
 type BillRow = typeof bill.$inferSelect;
 
@@ -119,7 +119,7 @@ export async function createBatch(db: Db, selections: readonly Selection[], now 
         beneficiaryName: resolution.accountName,
         ifsc: resolution.ifsc,
         accountNumber: resolution.accountNumber,
-        refNo: b.refNo,
+        refNo: refForBank(b.refNo, sel.manualRef),
       });
       // Remember the account as the default for the next time. It is only a default.
       await tx

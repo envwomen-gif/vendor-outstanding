@@ -14,6 +14,7 @@ export type IssueCode =
   | "AMOUNT_NOT_POSITIVE"
   | "AMOUNT_NOT_PAISE"
   | "DATE_INVALID"
+  | "MANUAL_REF_TOO_LONG"
   | "AMOUNT_BELOW_BALANCE"
   | "AMOUNT_ABOVE_BALANCE"
   | "PAID_DATE_NOT_TODAY"
@@ -46,6 +47,16 @@ export interface Selection {
   readonly paidDate: string;
   /** Key of the bank account that the person chose. Needed when the party has more than one account. */
   readonly bankKey?: string;
+  /** A ref no that the person typed for this bill. It is added after the ref no of the bill. */
+  readonly manualRef?: string;
+}
+
+/** Longest manual ref no. The bank column has limited space. */
+export const MAX_MANUAL_REF = 60;
+
+/** The ref no that goes to the bank file: the ref no of the bill, then the manual one. */
+export function refForBank(billRefNo: string, manualRef: string | undefined): string {
+  return [billRefNo.trim(), (manualRef ?? "").trim()].filter((x) => x !== "").join(", ");
 }
 
 export interface PreviewLine {
@@ -138,6 +149,15 @@ export function evaluateSelection(args: {
       add({ severity: "block", code: "DATE_INVALID", message: `${describe(b)}: the paid date is not valid.`, billId: b.id });
       continue;
     }
+    if ((sel.manualRef ?? "").trim().length > MAX_MANUAL_REF) {
+      add({
+        severity: "block",
+        code: "MANUAL_REF_TOO_LONG",
+        message: `${describe(b)}: the ref no that you typed is too long. Use ${MAX_MANUAL_REF} characters at most.`,
+        billId: b.id,
+      });
+      continue;
+    }
 
     const resolution = lookup.resolve(b.account, sel.bankKey);
     if (resolution.status === "choose") {
@@ -219,7 +239,8 @@ export function evaluateSelection(args: {
       };
       groups.set(key, g);
     }
-    if (r.bill.refNo !== "") g.refNos.push(r.bill.refNo);
+    const ref = refForBank(r.bill.refNo, r.sel.manualRef);
+    if (ref !== "") g.refNos.push(ref);
     g.amountPaise += r.sel.amountPaise;
     g.billCount += 1;
   }
@@ -276,7 +297,7 @@ export function evaluateSelection(args: {
     : rows.map((r) => ({
         beneficiaryName: r.accountName,
         paidDate: r.sel.paidDate,
-        refNo: r.bill.refNo,
+        refNo: refForBank(r.bill.refNo, r.sel.manualRef),
         amountPaise: r.sel.amountPaise,
         ifsc: r.ifsc,
         accountNumber: r.accountNumber,

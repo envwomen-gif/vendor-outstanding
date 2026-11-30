@@ -12,6 +12,7 @@ import { BatchBlockedError, createBatch, previewBatch, voidBatch } from "@/lib/b
 import type { Evaluation, Selection } from "@/lib/batch/evaluate";
 import { BankCsvError } from "@/lib/bank-csv";
 import { createInstantBatch, type InstantLine, InstantPaymentError } from "@/lib/batch/instant";
+import { cleanName } from "@/lib/bene/clean";
 import { createPayeeBatch, isPayeeKind, type PayeeInput, savePayees } from "@/lib/payees";
 import { refreshBene } from "@/lib/bene/service";
 import { ImportError, type ImportSummary, importOutstandings } from "@/lib/import/service";
@@ -112,6 +113,7 @@ function cleanSelections(input: readonly Selection[]): Selection[] {
     amountPaise: Number(s.amountPaise),
     paidDate: String(s.paidDate),
     ...(s.bankKey ? { bankKey: String(s.bankKey) } : {}),
+    ...(typeof s.manualRef === "string" && cleanName(s.manualRef) !== "" ? { manualRef: cleanName(s.manualRef) } : {}),
   }));
 }
 
