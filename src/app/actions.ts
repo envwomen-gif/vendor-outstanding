@@ -12,6 +12,7 @@ import { BatchBlockedError, createBatch, previewBatch, voidBatch } from "@/lib/b
 import type { Evaluation, Selection } from "@/lib/batch/evaluate";
 import { BankCsvError } from "@/lib/bank-csv";
 import { createInstantBatch, type InstantLine, InstantPaymentError } from "@/lib/batch/instant";
+import { createPayeeBatch, isPayeeKind, type PayeeInput, savePayees } from "@/lib/payees";
 import { refreshBene } from "@/lib/bene/service";
 import { ImportError, type ImportSummary, importOutstandings } from "@/lib/import/service";
 import { parseOutstandingUpload, UploadError } from "@/lib/import/upload";
@@ -171,6 +172,57 @@ export async function createInstantBatchAction(input: unknown, fileName?: string
   }
   try {
     const created = await createInstantBatch(getDb(), lines, new Date(), typeof fileName === "string" ? fileName : undefined);
+    return { ok: true, data: { batchId: created.batchId } };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+// ---------- personal and karigar lists ----------
+
+function readPayees(input: unknown): PayeeInput[] | undefined {
+  if (!Array.isArray(input)) return undefined;
+  const rows: PayeeInput[] = [];
+  for (const raw of input as unknown[]) {
+    if (typeof raw !== "object" || raw === null) return undefined;
+    const r = raw as Record<string, unknown>;
+    rows.push({
+      softwareName: typeof r.softwareName === "string" ? r.softwareName : "",
+      accountName: typeof r.accountName === "string" ? r.accountName : "",
+      bankKey: typeof r.bankKey === "string" && r.bankKey !== "" ? r.bankKey : undefined,
+      reference: typeof r.reference === "string" ? r.reference : "",
+      amountPaise: typeof r.amountPaise === "number" ? r.amountPaise : Number.NaN,
+      enabled: r.enabled !== false,
+    });
+  }
+  return rows;
+}
+
+const BAD_LIST = { ok: false, message: "The list is not valid. Reload the page." } as const;
+
+/** Save the list of the Personal or Karigar tab. */
+export async function savePayeesAction(kind: unknown, input: unknown): Promise<ActionResult<{ saved: number }>> {
+  const rows = readPayees(input);
+  if (!isPayeeKind(kind) || !rows) return BAD_LIST;
+  try {
+    await savePayees(getDb(), kind, rows);
+    return { ok: true, data: { saved: rows.length } };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** Save the list and make the bank CSV for the lines that are on. One date for all lines. */
+export async function createPayeeBatchAction(
+  kind: unknown,
+  input: unknown,
+  paidDate: unknown,
+  fileName?: string,
+): Promise<ActionResult<{ batchId: string }>> {
+  const rows = readPayees(input);
+  if (!isPayeeKind(kind) || !rows || typeof paidDate !== "string") return BAD_LIST;
+  try {
+    const created = await createPayeeBatch(getDb(), kind, rows, paidDate, new Date(), typeof fileName === "string" ? fileName : undefined);
     return { ok: true, data: { batchId: created.batchId } };
   } catch (error) {
     return fail(error);

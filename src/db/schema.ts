@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   bigserial,
   date,
   index,
@@ -80,7 +81,7 @@ export const batch = pgTable("batch", {
   totalPaise: paise("total_paise").notNull(),
   status: text("status", { enum: ["active", "voided"] }).notNull().default("active"),
   /** bills: made from open bills on the Payments screen. instant: typed on the Instant screen, with no bill. */
-  kind: text("kind", { enum: ["bills", "instant"] }).notNull().default("bills"),
+  kind: text("kind", { enum: ["bills", "instant", "personal", "karigar"] }).notNull().default("bills"),
   voidReason: text("void_reason"),
   voidedAt: timestamp("voided_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -141,3 +142,29 @@ export const bankChoice = pgTable("bank_choice", {
   optionKey: text("option_key").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * A saved payee of the Personal or Karigar tab. The list repeats each month:
+ * the person changes the date, and sometimes the amount and the reference.
+ */
+export const payee = pgTable(
+  "payee",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind", { enum: ["personal", "karigar"] }).notNull(),
+    position: integer("position").notNull(),
+    /** Party name, as in column A of Bene Master. */
+    softwareName: text("software_name").notNull(),
+    /** Bank account name as per bene. It helps to find the right account when a party has many. */
+    accountName: text("account_name").notNull().default(""),
+    /** The chosen bank account (key of the account in Bene Master). */
+    bankKey: text("bank_key"),
+    /** Invoice no. It goes in the bank reference column. */
+    reference: text("reference").notNull().default(""),
+    amountPaise: paise("amount_paise").notNull().default(0),
+    /** A line that is off is kept in the list but not paid. */
+    enabled: boolean("enabled").notNull().default(true),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("payee_kind_position_idx").on(t.kind, t.position)],
+);

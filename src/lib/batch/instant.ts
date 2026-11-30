@@ -58,7 +58,7 @@ function isRealDate(iso: string): boolean {
  * Check the lines and find the bank account of each line. It changes nothing.
  * It throws InstantPaymentError with one detail for each bad line.
  */
-export function resolveInstantLines(lines: readonly InstantLine[], lookup: BeneLookup): PaidBill[] {
+export function resolveInstantLines(lines: readonly InstantLine[], lookup: BeneLookup, separate = false): PaidBill[] {
   if (lines.length === 0) throw new InstantPaymentError("Add at least one payment.");
   if (lines.length > INSTANT_MAX_LINES) {
     throw new InstantPaymentError(`Too many payments. One instant file can have ${INSTANT_MAX_LINES} payments at most.`);
@@ -108,6 +108,7 @@ export function resolveInstantLines(lines: readonly InstantLine[], lookup: BeneL
           amountPaise: line.amountPaise,
           ifsc: r.ifsc,
           accountNumber: r.accountNumber,
+          ...(separate ? { separate: true } : {}),
         });
     }
   });
@@ -127,10 +128,12 @@ export async function createInstantBatch(
   lines: readonly InstantLine[],
   now = new Date(),
   requestedFileName?: string,
+  options: { kind?: "instant" | "personal" | "karigar"; separateLines?: boolean } = {},
 ): Promise<CreatedInstantBatch> {
+  const kind = options.kind ?? "instant";
   const fileName = resolveCsvFileName(requestedFileName, now);
   const lookup = await loadBeneLookup(db);
-  const paid = resolveInstantLines(lines, lookup);
+  const paid = resolveInstantLines(lines, lookup, options.separateLines ?? false);
 
   let result;
   try {
@@ -145,7 +148,7 @@ export async function createInstantBatch(
     const [created] = await tx
       .insert(batch)
       .values({
-        kind: "instant",
+        kind,
         fileName,
         csv: result.csv,
         csvSha256,
@@ -174,6 +177,7 @@ export async function createInstantBatch(
     );
 
     await writeAudit(tx, "batch.instant", "batch", created.id, {
+      kind,
       fileName,
       csvSha256,
       lines: result.lines.length,

@@ -103,6 +103,17 @@ tr.selected { background:var(--hintbg); }
   .instant-row .problem { grid-column:1; }
 }
 
+/* Personal and Karigar lists */
+.payee-row { display:grid; grid-template-columns:48px minmax(200px,1.3fr) minmax(220px,1.4fr) minmax(140px,1fr) 130px auto; gap:12px; align-items:end; padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); }
+.payee-row.has-problem { border-color:var(--bad); }
+.payee-row.is-off { opacity:.55; }
+.payee-row .problem, .payee-row .note { grid-column:2 / -1; }
+.payee-row input:not(.amount):not([type="checkbox"]), .payee-row select { width:100%; }
+@media (max-width: 900px) {
+  .payee-row { grid-template-columns:1fr; }
+  .payee-row .problem, .payee-row .note { grid-column:1; }
+}
+
 /* File name step */
 .filename { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 12px; margin-top:12px; }
 .filename-input { display:flex; align-items:center; gap:4px; }

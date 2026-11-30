@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDb } from "@/db";
 import { BatchActions } from "@/components/BatchActions";
-import { formatDisplayDate, formatInr } from "@/lib/format";
+import { formatDisplayDate, formatInr, kindLabel } from "@/lib/format";
 import { getBatch } from "@/lib/queries";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,7 +24,7 @@ export default async function BatchPage({
     <>
       <h1>{batch.fileName}</h1>
       <p className="muted">
-        {batch.kind === "instant" ? <><span className="tag">Instant</span> {payments.length} payments, </> : <>{batch.billCount} bills, </>}{batch.lineCount} bank lines, total {formatInr(batch.totalPaise)}. SHA-256: <code>{batch.csvSha256.slice(0, 16)}…</code>
+        {batch.kind !== "bills" ? <><span className="tag">{kindLabel(batch.kind)}</span> {payments.length} payments, </> : <>{batch.billCount} bills, </>}{batch.lineCount} bank lines, total {formatInr(batch.totalPaise)}. SHA-256: <code>{batch.csvSha256.slice(0, 16)}…</code>
         {batch.status === "voided" ? <> <span className="tag bad">Undone: {batch.voidReason}</span></> : null}
       </p>
       <BatchActions batchId={batch.id} voided={batch.status === "voided"} autoDownload={download === "1"} />
