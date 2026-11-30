@@ -34,6 +34,16 @@ describe("personal and karigar lists", () => {
     expect((await listPayees(db, "personal"))[0]?.amountPaise).toBe(44_280_000);
   });
 
+  it("pays the two Manoj Kheria lines to the PRSNL KOTAK -MK account", async () => {
+    const personal = await listPayees(db, "personal");
+    const manoj = personal.filter((p) => p.accountName === "MANOJKUMAR PREMCHAND KHERIA");
+    expect(manoj.map((p) => [p.softwareName, p.reference, p.amountPaise])).toEqual([
+      ["PRSNL KOTAK -MK", "RENT NOV 26", 44_280_000],
+      ["PRSNL KOTAK -MK", "REMN OCT-26", 45_000_000],
+    ]);
+    expect(personal.some((p) => p.softwareName === "MANOJ P KHERIA")).toBe(false);
+  });
+
   it("keeps two payments of the same person as two bank lines, with one date", async () => {
     const created = await createPayeeBatch(
       db,
