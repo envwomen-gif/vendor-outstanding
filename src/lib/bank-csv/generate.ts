@@ -1,5 +1,6 @@
 import { type Beneficiary, isValidAccountNumber, isValidIfsc } from "./beneficiary";
 import { BankCsvError } from "./errors";
+import { normalizeCsvFileName } from "./filename";
 import { formatPaiseAsSheetNumber } from "./money";
 import { TEMPLATE } from "./template";
 
@@ -223,4 +224,15 @@ export function bankCsvFileName(now: Date, timeZone = "Asia/Kolkata"): string {
     day: "2-digit",
   }).format(now);
   return `BANK_FORMAT_${parts}.csv`;
+}
+
+/**
+ * The file name of a new batch. When the person typed no name, it is the standard name of the day.
+ * It throws BankCsvError (INVALID_FILE_NAME) for a name that is not allowed.
+ */
+export function resolveCsvFileName(requested: string | undefined, now: Date): string {
+  if (requested === undefined || requested.trim() === "") return bankCsvFileName(now);
+  const result = normalizeCsvFileName(requested);
+  if (!result.ok) throw new BankCsvError("INVALID_FILE_NAME", result.message);
+  return result.name;
 }

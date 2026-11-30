@@ -3,7 +3,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/db";
 import { bankChoice, batch, bill, importRun, payment } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
-import { bankCsvFileName, buildBankCsv } from "@/lib/bank-csv";
+import { buildBankCsv, resolveCsvFileName } from "@/lib/bank-csv";
 import { loadBeneLookup } from "@/lib/bene/service";
 import { todayInIndia } from "@/lib/format";
 import { type BillInfo, type Evaluation, type Selection, evaluateSelection } from "./evaluate";
@@ -63,7 +63,8 @@ export interface CreatedBatch {
  *  4. save the batch, the payments, the new bill status and the audit row
  * Any problem rolls everything back.
  */
-export async function createBatch(db: Db, selections: readonly Selection[], now = new Date()): Promise<CreatedBatch> {
+export async function createBatch(db: Db, selections: readonly Selection[], now = new Date(), requestedFileName?: string): Promise<CreatedBatch> {
+  const fileName = resolveCsvFileName(requestedFileName, now); // a bad name fails before anything else
   const ids = selections.map((s) => s.billId);
   if (ids.length === 0) {
     throw new BatchBlockedError(
@@ -89,7 +90,6 @@ export async function createBatch(db: Db, selections: readonly Selection[], now 
     if (!evaluation.canCreate) throw new BatchBlockedError(evaluation);
 
     const result = buildBankCsv(evaluation.paidBills, (name) => lookup.bankDetails(name));
-    const fileName = bankCsvFileName(now);
     const csvSha256 = createHash("sha256").update(result.csv, "utf8").digest("hex");
 
     const [created] = await tx

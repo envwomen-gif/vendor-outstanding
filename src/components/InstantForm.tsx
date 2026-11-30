@@ -6,6 +6,7 @@ import { parseRupeesToPaise } from "@/lib/bank-csv";
 import { formatDisplayDate, formatInr } from "@/lib/format";
 import type { InstantParty } from "@/lib/queries";
 import { DateField } from "./DateField";
+import { defaultFileName, FileNameField, isFileNameValid } from "./FileNameField";
 
 interface Row {
   id: number;
@@ -35,6 +36,7 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
   const [rows, setRows] = useState<Row[]>([emptyRow(1)]);
   const [paidDate, setPaidDate] = useState(today);
   const [review, setReview] = useState(false);
+  const [fileName, setFileName] = useState(defaultFileName(today));
   const [error, setError] = useState<{ message: string; details?: string[] } | null>(null);
   const [pending, start] = useTransition();
   const nextId = useRef(2);
@@ -97,7 +99,7 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
       reference: r.reference,
     }));
     start(async () => {
-      const result = await createInstantBatchAction(lines);
+      const result = await createInstantBatchAction(lines, fileName);
       if (result.ok) {
         // The batch page starts the download of the CSV file.
         window.location.href = `/batches/${result.data.batchId}?download=1`;
@@ -225,6 +227,7 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
               <tr><td colSpan={4}><strong>Total</strong></td><td className="num"><strong>{formatInr(totalPaise)}</strong></td></tr>
             </tbody>
           </table>
+          <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} />
         </div>
       ) : null}
 
@@ -237,7 +240,7 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
             {review ? (
               <>
                 <button type="button" onClick={() => setReview(false)} disabled={pending}>Back</button>
-                <button ref={confirmRef} type="button" className="primary" onClick={confirm} disabled={pending || !ready}>
+                <button ref={confirmRef} type="button" className="primary" onClick={confirm} disabled={pending || !ready || !isFileNameValid(fileName)}>
                   {pending ? "Making the file…" : "Confirm and download"}
                 </button>
               </>

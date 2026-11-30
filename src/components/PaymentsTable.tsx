@@ -9,6 +9,7 @@ import { formatDisplayDate, formatInr } from "@/lib/format";
 import { groupByParty } from "@/lib/party-groups";
 import type { OpenBillRow } from "@/lib/queries";
 import { DateField } from "./DateField";
+import { defaultFileName, FileNameField, isFileNameValid } from "./FileNameField";
 
 interface RowState {
   paid: boolean;
@@ -84,6 +85,7 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
   /** Parties that the person opened. All parties are closed at the start. */
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [fileName, setFileName] = useState(defaultFileName(today));
   const [dueBy, setDueBy] = useState(today);
   const [dragging, setDragging] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -232,7 +234,7 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
     const selections = collect();
     if (!selections) return;
     start(async () => {
-      const result = await createBatchAction(selections);
+      const result = await createBatchAction(selections, fileName);
       if (result.ok) {
         // Open the batch page. It starts the download of the CSV file.
         window.location.href = `/batches/${result.data.batchId}?download=1`;
@@ -546,6 +548,7 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
                 </tbody>
               </table>
             ) : null}
+            {evaluation && evaluation.canCreate ? <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} /> : null}
             {hints.length > 0 ? (
               <details className="hints">
                 <summary>{hints.length} {hints.length === 1 ? "suggestion" : "suggestions"}</summary>
@@ -574,7 +577,7 @@ export function PaymentsTable({ bills, today }: { bills: OpenBillRow[]; today: s
                       : `${evaluation.lines.length} bank ${evaluation.lines.length === 1 ? "line" : "lines"} · ${formatInr(evaluation.totalPaise)}`}
                 </span>
                 <button type="button" onClick={() => { setEvaluation(null); setSheetOpen(false); }}>Back</button>
-                <button ref={confirmRef} type="button" className="primary" disabled={pending || evaluation === null || blocked} onClick={done}>
+                <button ref={confirmRef} type="button" className="primary" disabled={pending || evaluation === null || blocked || !isFileNameValid(fileName)} onClick={done}>
                   {pending && evaluation !== null ? "Making the file…" : "Confirm and download"}
                 </button>
               </>
