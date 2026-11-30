@@ -10,6 +10,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, createSessionToken, getSession
 import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from "@/lib/auth/throttle";
 import { BatchBlockedError, createBatch, previewBatch, voidBatch } from "@/lib/batch/service";
 import type { Evaluation, Selection } from "@/lib/batch/evaluate";
+import { BankCsvError } from "@/lib/bank-csv";
 import { createInstantBatch, type InstantLine, InstantPaymentError } from "@/lib/batch/instant";
 import { refreshBene } from "@/lib/bene/service";
 import { ImportError, type ImportSummary, importOutstandings } from "@/lib/import/service";
@@ -24,6 +25,7 @@ function fail(error: unknown): { ok: false; message: string; details?: string[] 
     return { ok: false, message: error.message, details: error.rejected.slice(0, 20).map((r) => `${r.account} ${r.docNo}: ${r.reason}`) };
   }
   if (error instanceof UploadError || error instanceof SheetsError) return { ok: false, message: error.message };
+  if (error instanceof BankCsvError && error.code === "INVALID_FILE_NAME") return { ok: false, message: error.message };
   if (error instanceof InstantPaymentError) return { ok: false, message: error.message, details: error.details };
   console.error(error);
   return { ok: false, message: "Something went wrong. Nothing was changed. Try again." };
@@ -120,9 +122,9 @@ export async function previewBatchAction(selections: Selection[]): Promise<Actio
   }
 }
 
-export async function createBatchAction(selections: Selection[]): Promise<ActionResult<{ batchId: string }>> {
+export async function createBatchAction(selections: Selection[], fileName?: string): Promise<ActionResult<{ batchId: string }>> {
   try {
-    const created = await createBatch(getDb(), cleanSelections(selections));
+    const created = await createBatch(getDb(), cleanSelections(selections), new Date(), typeof fileName === "string" ? fileName : undefined);
     return { ok: true, data: { batchId: created.batchId } };
   } catch (error) {
     if (error instanceof BatchBlockedError) {
@@ -153,7 +155,7 @@ export async function voidBatchAction(batchId: string, reason: string): Promise<
 // ---------- instant payments ----------
 
 /** Make the bank CSV for payments with no bill. The browser input is checked again on the server. */
-export async function createInstantBatchAction(input: unknown): Promise<ActionResult<{ batchId: string }>> {
+export async function createInstantBatchAction(input: unknown, fileName?: string): Promise<ActionResult<{ batchId: string }>> {
   if (!Array.isArray(input)) return { ok: false, message: "The payments are not valid. Reload the page." };
   const lines: InstantLine[] = [];
   for (const raw of input as unknown[]) {
@@ -168,7 +170,7 @@ export async function createInstantBatchAction(input: unknown): Promise<ActionRe
     });
   }
   try {
-    const created = await createInstantBatch(getDb(), lines);
+    const created = await createInstantBatch(getDb(), lines, new Date(), typeof fileName === "string" ? fileName : undefined);
     return { ok: true, data: { batchId: created.batchId } };
   } catch (error) {
     return fail(error);

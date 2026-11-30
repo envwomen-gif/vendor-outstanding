@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Db } from "@/db";
 import { batch, payment } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
-import { BankCsvError, bankCsvFileName, buildBankCsv, type PaidBill } from "@/lib/bank-csv";
+import { BankCsvError, buildBankCsv, type PaidBill, resolveCsvFileName } from "@/lib/bank-csv";
 import { cleanName } from "@/lib/bene/clean";
 import type { BeneLookup } from "@/lib/bene/master";
 import { loadBeneLookup } from "@/lib/bene/service";
@@ -122,7 +122,13 @@ export function resolveInstantLines(lines: readonly InstantLine[], lookup: BeneL
  * The batch is saved like other batches, so it shows in the history and can be undone.
  * One transaction: a problem saves nothing.
  */
-export async function createInstantBatch(db: Db, lines: readonly InstantLine[], now = new Date()): Promise<CreatedInstantBatch> {
+export async function createInstantBatch(
+  db: Db,
+  lines: readonly InstantLine[],
+  now = new Date(),
+  requestedFileName?: string,
+): Promise<CreatedInstantBatch> {
+  const fileName = resolveCsvFileName(requestedFileName, now);
   const lookup = await loadBeneLookup(db);
   const paid = resolveInstantLines(lines, lookup);
 
@@ -133,7 +139,6 @@ export async function createInstantBatch(db: Db, lines: readonly InstantLine[], 
     if (error instanceof BankCsvError) throw new InstantPaymentError(error.message);
     throw error;
   }
-  const fileName = bankCsvFileName(now);
   const csvSha256 = createHash("sha256").update(result.csv, "utf8").digest("hex");
 
   return db.transaction(async (tx) => {
