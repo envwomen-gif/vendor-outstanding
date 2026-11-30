@@ -18,6 +18,8 @@ export function FileNameField({
   onChange,
   today,
   standardName,
+  compact,
+  resetLabel = "Use the standard name",
   disabled,
 }: {
   value: string;
@@ -25,12 +27,16 @@ export function FileNameField({
   today: string;
   /** The standard name of this screen. It is the name of the day when left out. */
   standardName?: string;
+  /** Smaller layout for the action bar, next to the download button. */
+  compact?: boolean;
+  /** Text of the button that puts the standard name back. */
+  resetLabel?: string;
   disabled?: boolean;
 }) {
   const standard = standardName && standardName !== "" ? standardName : defaultFileName(today);
   const result = normalizeCsvFileName(value);
   return (
-    <div className="filename">
+    <div className={compact ? "filename compact" : "filename"}>
       <label className="field">
         <span className="muted">File name</span>
         <span className="filename-input">
@@ -48,7 +54,7 @@ export function FileNameField({
         </span>
       </label>
       <button type="button" className="link" disabled={disabled || value === standard} onClick={() => onChange(standard)}>
-        Use the standard name
+        {resetLabel}
       </button>
       {!result.ok ? <div className="bad small" role="alert">{result.message}</div> : <div className="muted small">The file is saved as {result.name}</div>}
     </div>

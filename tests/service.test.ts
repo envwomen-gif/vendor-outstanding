@@ -125,6 +125,31 @@ describe("batch", () => {
     expect(saved?.csv.split("\n").at(-2)?.startsWith("T,1,102251,")).toBe(true);
   });
 
+  it("adds the ref no that the person typed after the ref no of the bill", async () => {
+    const a = await idOf("PU001214/26-27");
+    const b = await idOf("PU001215/26-27");
+    const result = await createBatch(
+      db,
+      [
+        { billId: a, amountPaise: 5585700, paidDate: TODAY, manualRef: "ADV 12" },
+        { billId: b, amountPaise: 4639400, paidDate: TODAY },
+      ],
+      NOW,
+    );
+    const { batch } = await import("@/db/schema");
+    const [saved] = await db.select().from(batch).where(eq(batch.id, result.batchId));
+    expect(saved?.csv).toContain('"BN 1317, ADV 12, 1320"');
+    const rows = await db.select().from(payment);
+    expect(rows.map((r) => r.refNo).sort()).toEqual(["1317, ADV 12", "1320"]);
+  });
+
+  it("blocks a typed ref no that is too long", async () => {
+    const a = await idOf("PU001214/26-27");
+    await expect(
+      createBatch(db, [{ billId: a, amountPaise: 5585700, paidDate: TODAY, manualRef: "X".repeat(61) }], NOW),
+    ).rejects.toBeInstanceOf(BatchBlockedError);
+  });
+
   it("matches the golden file for the two payments of the sheet", async () => {
     const { readFileSync } = await import("node:fs");
     const golden = readFileSync(new URL("./fixtures/bank-format-2026-11-19.csv", import.meta.url), "utf8");
