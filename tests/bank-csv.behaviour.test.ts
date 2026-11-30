@@ -137,3 +137,20 @@ describe("helpers", () => {
     expect(bankCsvFileName(new Date("2026-11-19T10:00:00Z"))).toBe("BANK_FORMAT_2026-11-19.csv");
   });
 });
+
+describe("long references", () => {
+  it("splits one vendor and date into several lines under 150 characters", () => {
+    const bills = Array.from({ length: 100 }, (_, i) => ({
+      beneficiaryName: "ACME",
+      paidDate: "2026-11-20",
+      refNo: `INV${String(i).padStart(6, "0")}`,
+      amountPaise: 10000,
+    }));
+    const lookup = () => ({ ifsc: "HDFC0001234", accountNumber: "123456789012" }) as never;
+    const result = buildBankCsv(bills, lookup);
+    expect(result.lines.length).toBeGreaterThan(1);
+    for (const line of result.lines) expect(line.reference.length).toBeLessThanOrEqual(150);
+    expect(result.lines.reduce((n, l) => n + l.billCount, 0)).toBe(100);
+    expect(result.totalPaise).toBe(100 * 10000);
+  });
+});

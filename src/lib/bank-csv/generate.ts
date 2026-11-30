@@ -69,6 +69,19 @@ function toLine(fields: ReadonlyMap<number, string>): string {
   return cells.join(",") + TEMPLATE.lineEnding;
 }
 
+/** The bank rejects a reference longer than this. We stay under it, with the "BN " prefix counted. */
+export const MAX_REFERENCE_LENGTH = 150;
+
+function referenceLength(refNos: readonly string[]): number {
+  if (refNos.length === 0) return 0;
+  const joined = refNos.length - 1;
+  return (
+    TEMPLATE.referencePrefix.length +
+    refNos.reduce((sum, ref) => sum + ref.length, 0) +
+    joined * TEMPLATE.referenceSeparator.length
+  );
+}
+
 interface Group {
   readonly paidDate: string;
   readonly beneficiaryName: string;
@@ -77,8 +90,14 @@ interface Group {
   billCount: number;
 }
 
-/** Group by (paid date, bank account name). The order of first appearance stays. */
+/**
+ * Group by (paid date, bank account name). The order of first appearance stays.
+ * When the reference of a group would pass MAX_REFERENCE_LENGTH, a new group
+ * (a new CSV line) starts for the same vendor and date. One Ref No that is
+ * longer than the limit alone stays on its own line.
+ */
 function groupBills(bills: readonly PaidBill[]): Group[] {
+  const all: Group[] = [];
   const groups = new Map<string, Group>();
   for (const bill of bills) {
     if (!Number.isSafeInteger(bill.amountPaise)) {
@@ -91,6 +110,14 @@ function groupBills(bills: readonly PaidBill[]): Group[] {
     formatPaidDate(bill.paidDate); // validates
     const key = `${bill.paidDate}\u0000${bill.beneficiaryName}`;
     let group = groups.get(key);
+    if (
+      group &&
+      bill.refNo !== "" &&
+      group.refNos.length > 0 &&
+      referenceLength([...group.refNos, bill.refNo]) > MAX_REFERENCE_LENGTH
+    ) {
+      group = undefined;
+    }
     if (!group) {
       group = {
         paidDate: bill.paidDate,
@@ -100,12 +127,13 @@ function groupBills(bills: readonly PaidBill[]): Group[] {
         billCount: 0,
       };
       groups.set(key, group);
+      all.push(group);
     }
     if (bill.refNo !== "") group.refNos.push(bill.refNo);
     group.amountPaise += bill.amountPaise;
     group.billCount += 1;
   }
-  return [...groups.values()];
+  return all;
 }
 
 /**
