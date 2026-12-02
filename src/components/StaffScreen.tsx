@@ -85,20 +85,20 @@ export function StaffScreen({ today }: { today: string }) {
   const ready = active.length > 0 && problems.every((problem) => problem === undefined) && paidDate !== "" && isFileNameValid(fileName);
   const totalPaise = active.reduce((sum, row) => sum + row.amountPaise, 0);
   const exactCount = active.filter((row) => row.status === "exact").length;
+  const suggested = active.filter((row) => row.status === "fuzzy").length;
   const missing = active.filter((row) => row.staffKey === "").length;
   const invalid = active.filter((row) => {
     const option = byKey.get(row.staffKey);
     return row.staffKey !== "" && option !== undefined && option.problems.length > 0;
   }).length;
   const unconfirmed = active.filter((row) => row.status === "fuzzy" && !row.confirmed).length;
-  const blocked = active.filter((row) => problemOf(row) !== undefined).length;
   const checkSummary = [
-    unconfirmed > 0 ? `${unconfirmed} suggestions` : "",
+    unconfirmed > 0 ? `${unconfirmed} unticked` : "all ticked by default",
     missing > 0 ? `${missing} to choose` : "",
     invalid > 0 ? `${invalid} bank problems` : "",
-  ].filter((part) => part !== "").join(" · ") || "all clear";
+  ].filter((part) => part !== "").join(" · ");
   const confirmedRows = active.filter((row) => row.status !== "exact");
-  const visibleRows = onlyReview ? rows.filter((row) => row.enabled && problemOf(row) !== undefined) : rows;
+  const visibleRows = onlyReview ? rows.filter((row) => row.enabled && (row.status !== "exact" || problemOf(row) !== undefined)) : rows;
 
   function badgeOf(row: Row) {
     if (!row.enabled) return <span className="badge">Not paid</span>;
@@ -106,8 +106,7 @@ export function StaffScreen({ today }: { today: string }) {
     const option = byKey.get(row.staffKey);
     if (!option || option.problems.length > 0) return <span className="badge bad">Fix</span>;
     if (row.status === "exact") return <span className="badge ok">Exact</span>;
-    if (!row.confirmed) return <span className="badge warn">Suggested</span>;
-    return <span className="badge ok">Confirmed</span>;
+    return <span className="badge warn">Suggested</span>;
   }
 
   function readSheet(formData: FormData) {
@@ -185,9 +184,9 @@ export function StaffScreen({ today }: { today: string }) {
               <strong>{formatInr(totalPaise)}</strong>
               <span className="muted">{active.length} of {preview.rows.length} ticked</span>
             </div>
-            <div className={`stat ${missing > 0 ? "tone-bad" : blocked > 0 ? "tone-warn" : "tone-ok"}`}>
-              <span className="muted">Needs your check</span>
-              <strong>{blocked}</strong>
+            <div className={`stat ${missing > 0 || invalid > 0 ? "tone-bad" : suggested > 0 ? "tone-warn" : "tone-ok"}`}>
+              <span className="muted">Suggested matches</span>
+              <strong>{suggested}</strong>
               <span className="muted">{checkSummary}</span>
             </div>
           </div>
@@ -210,8 +209,8 @@ export function StaffScreen({ today }: { today: string }) {
           </div>
 
           <p className="issue warning">
-            <strong>Exact</strong> rows use the same name in the salary sheet and the STAFF tab. <strong>Suggested</strong> rows are a close match only:
-            tick <strong>Confirm match</strong> on each one. The file cannot be made until every suggestion is confirmed.
+            <strong>Exact</strong> rows use the same name in the salary sheet and the STAFF tab. <strong>Suggested</strong> rows are a close match and
+            are ticked by default. Untick any match that is wrong. The file cannot be made while a suggestion is unticked.
           </p>
           <label className="staff-filter">
             <input type="checkbox" checked={onlyReview} onChange={(event) => setOnlyReview(event.target.checked)} />
@@ -306,10 +305,11 @@ export function StaffScreen({ today }: { today: string }) {
                 · reference {reference.trim() === "" ? "none" : `BN ${reference.trim()}`}
               </p>
               <p className="muted">The bank file uses payment type PAY. Each employee is its own bank line.</p>
-              <p className="muted">{exactCount} exact name matches · {active.length - exactCount} matches confirmed by you.</p>
+              <p className="muted">{exactCount} exact name matches · {active.length - exactCount} suggested matches.</p>
               {confirmedRows.length > 0 ? (
                 <div className="review-matches">
-                  <strong>Suggested matches that you confirmed</strong>
+                  <strong>Suggested matches in this file</strong>
+                  <p className="muted small">All are ticked by default. Use Back to untick a wrong match.</p>
                   <ul className="small">
                     {confirmedRows.map((row) => {
                       const option = byKey.get(row.staffKey);

@@ -108,7 +108,7 @@ export function matchSalaryRows(rows: readonly SalaryRow[], staff: readonly Staf
       return { ...row, staffKey: match.entry.key, status: "exact", confirmed: true };
     }
     if (best.score >= 0.55) {
-      return { ...row, staffKey: usable ? best.entry.key : undefined, status: "fuzzy", confirmed: false };
+      return { ...row, staffKey: usable ? best.entry.key : undefined, status: "fuzzy", confirmed: usable };
     }
     return { ...row, staffKey: undefined, status: "missing", confirmed: false };
   });

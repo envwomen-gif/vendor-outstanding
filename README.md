@@ -43,8 +43,8 @@ The fixture is built from the cell values of the BANK FORMAT sheet that the Goog
 The Staff tab reads the monthly salary sheet (.xlsx, .xls or .csv). It finds the `Name` and `Net Amt` columns, then matches each employee to the `STAFF` tab of Bene Master.
 
 - An exact name match goes through.
-- Every other match is a suggestion. The person must tick **Confirm match** on each suggestion.
-- The screen blocks the bank file until every suggestion is confirmed.
+- Every other match is a suggestion and is ticked by default. The person unticks any wrong match.
+- The screen blocks the bank file while a suggestion is unticked.
 - The file uses payment type `PAY` and one bank line for each employee.
 
 The STAFF tab is read from `BENE_SHEET_ID`. Set `STAFF_SHEET_ID` only when the STAFF tab is in another spreadsheet.

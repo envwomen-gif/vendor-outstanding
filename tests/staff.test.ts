@@ -73,14 +73,14 @@ describe("staff name matching", () => {
     expect(isExactStaffMatch("SANJIVANI SANTOSH HEGISHTE", staffByNickname.get("SANJIVANI")!)).toBe(false);
     const rows = matchSalaryRows([{ rowNumber: 2, employeeCode: "P10", name: "SANJIVANI SANTOSH HEGISHTE", amountPaise: 100 }], staff);
     expect(rows[0]?.status).toBe("fuzzy");
-    expect(rows[0]?.confirmed).toBe(false);
+    expect(rows[0]?.confirmed).toBe(true);
     expect(normalizePersonName("SANJIVANI  SANTOSH HEGISHTE")).toBe("SANJIVANI SANTOSH HEGISHTE");
   });
 
-  it("marks a short name as fuzzy and asks for a confirmation", () => {
+  it("marks a short name as fuzzy and pre-ticks the suggestion", () => {
     const rows = matchSalaryRows([{ rowNumber: 2, employeeCode: "P73", name: "AKSHAY SHELAR", amountPaise: 100 }], staff);
     expect(rows[0]?.status).toBe("fuzzy");
-    expect(rows[0]?.confirmed).toBe(false);
+    expect(rows[0]?.confirmed).toBe(true);
     expect(rows[0]?.staffKey).toBe(staffByNickname.get("AKSHAY")?.key);
   });
 
