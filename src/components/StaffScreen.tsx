@@ -155,7 +155,7 @@ export function StaffScreen({ today }: { today: string }) {
         <h2>Upload the salary sheet</h2>
         <p className="muted">Use the .xlsx, .xls or .csv salary sheet (5 MB at most). Nothing is saved until you confirm.</p>
         <div className="row">
-          <input type="file" name="file" accept=".xlsx,.xls,.csv" required disabled={pending} />
+          <input type="file" name="file" accept=".xlsx,.xls,.csv" required disabled={pending} aria-label="Salary sheet file" />
           <button className="primary" disabled={pending}>{pending ? "Reading…" : "Read salary sheet"}</button>
         </div>
       </form>
