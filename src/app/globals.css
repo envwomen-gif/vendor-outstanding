@@ -38,7 +38,7 @@ tr.selected { background:var(--accentbg); }
 .chip .count { margin-left:6px; opacity:.8; font-variant-numeric:tabular-nums; }
 .parties { display:flex; flex-direction:column; gap:12px; padding-bottom:96px; }
 .party { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-.party-head { display:flex; gap:12px; align-items:center; padding:8px 12px; background:var(--accentbg); color:var(--accentfg); }
+.party-head { display:flex; gap:12px; align-items:center; padding:8px 12px; background:color-mix(in srgb, var(--accentbg) 55%, var(--card)); color:var(--accentfg); }
 .party-name { border:0; background:none; padding:0; font-weight:600; text-align:left; }
 .bills { list-style:none; margin:0; padding:0; }
 .bill { display:grid; grid-template-columns:28px minmax(150px,1.2fr) minmax(170px,1fr) 110px minmax(270px,1.4fr) minmax(200px,1.2fr); gap:12px; align-items:center; padding:8px 12px; border-top:1px solid var(--line); }
