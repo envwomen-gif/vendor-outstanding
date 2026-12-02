@@ -53,6 +53,8 @@ export function kindLabel(kind: string): string {
       return "Personal";
     case "karigar":
       return "Karigar";
+    case "staff":
+      return "Staff";
     default:
       return "Bills";
   }

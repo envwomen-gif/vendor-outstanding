@@ -17,6 +17,12 @@ import { createPayeeBatch, isPayeeKind, type PayeeInput, savePayees } from "@/li
 import { refreshBene } from "@/lib/bene/service";
 import { ImportError, type ImportSummary, importOutstandings } from "@/lib/import/service";
 import { parseOutstandingUpload, UploadError } from "@/lib/import/upload";
+import { createStaffBatch, type StaffLine } from "@/lib/staff/batch";
+import { StaffError } from "@/lib/staff/errors";
+import { matchSalaryRows, staffOptions } from "@/lib/staff/match";
+import { parseSalaryUpload } from "@/lib/staff/parse";
+import { loadStaffEntries } from "@/lib/staff/service";
+import type { SalaryPreview } from "@/lib/staff/types";
 import { beneSheet, outstandingSheet } from "@/lib/server/config";
 import { readRange, SheetsError } from "@/lib/sheets/google";
 
@@ -27,6 +33,7 @@ function fail(error: unknown): { ok: false; message: string; details?: string[] 
     return { ok: false, message: error.message, details: error.rejected.slice(0, 20).map((r) => `${r.account} ${r.docNo}: ${r.reason}`) };
   }
   if (error instanceof UploadError || error instanceof SheetsError) return { ok: false, message: error.message };
+  if (error instanceof StaffError) return { ok: false, message: error.message, details: error.details };
   if (error instanceof BankCsvError && error.code === "INVALID_FILE_NAME") return { ok: false, message: error.message };
   if (error instanceof InstantPaymentError) return { ok: false, message: error.message, details: error.details };
   console.error(error);
@@ -225,6 +232,66 @@ export async function createPayeeBatchAction(
   if (!isPayeeKind(kind) || !rows || typeof paidDate !== "string") return BAD_LIST;
   try {
     const created = await createPayeeBatch(getDb(), kind, rows, paidDate, new Date(), typeof fileName === "string" ? fileName : undefined);
+    return { ok: true, data: { batchId: created.batchId } };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+// ---------- staff salary files ----------
+
+/** Read a salary sheet and match each name to the bank rows of the STAFF tab. It saves nothing. */
+export async function readSalarySheetAction(formData: FormData): Promise<ActionResult<SalaryPreview>> {
+  try {
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a salary sheet first." };
+    const parsed = await parseSalaryUpload(file.name, new Uint8Array(await file.arrayBuffer()));
+    const staff = await loadStaffEntries();
+    const rows = matchSalaryRows(parsed.sheet.rows, staff);
+    const totalPaise = rows.reduce((sum, row) => sum + row.amountPaise, 0);
+    return {
+      ok: true,
+      data: {
+        fileName: file.name,
+        sheetName: parsed.sheet.sheetName,
+        rows,
+        staff: staffOptions(staff),
+        skipped: parsed.sheet.skipped,
+        totalPaise,
+      },
+    };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+/** Make the staff bank CSV for the checked rows. The server checks the STAFF keys again. */
+export async function createStaffBatchAction(
+  input: unknown,
+  paidDate: unknown,
+  reference: unknown,
+  fileName?: string,
+): Promise<ActionResult<{ batchId: string }>> {
+  if (!Array.isArray(input) || typeof paidDate !== "string") {
+    return { ok: false, message: "The salary rows are not valid. Read the sheet again." };
+  }
+  const lines: StaffLine[] = [];
+  for (const raw of input as unknown[]) {
+    if (typeof raw !== "object" || raw === null) return { ok: false, message: "The salary rows are not valid. Read the sheet again." };
+    const row = raw as Record<string, unknown>;
+    lines.push({
+      salaryName: typeof row.salaryName === "string" ? row.salaryName : "",
+      employeeCode: typeof row.employeeCode === "string" ? row.employeeCode : "",
+      staffKey: typeof row.staffKey === "string" ? row.staffKey : "",
+      amountPaise: typeof row.amountPaise === "number" ? row.amountPaise : Number.NaN,
+      paidDate,
+      reference: typeof reference === "string" ? reference : "",
+      confirmed: row.confirmed === true,
+    });
+  }
+  try {
+    const staff = await loadStaffEntries();
+    const created = await createStaffBatch(getDb(), lines, staff, new Date(), typeof fileName === "string" ? fileName : undefined);
     return { ok: true, data: { batchId: created.batchId } };
   } catch (error) {
     return fail(error);

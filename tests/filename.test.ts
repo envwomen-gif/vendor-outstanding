@@ -76,6 +76,7 @@ describe("payeeFileName", () => {
   it("joins the tab word and the paid date", () => {
     expect(payeeFileName("karigar", "2026-11-30")).toBe("KARIGAR30NOV26");
     expect(payeeFileName("personal", "2026-12-01")).toBe("RENT01DEC26");
+    expect(payeeFileName("staff", "2026-12-01")).toBe("SALARY01DEC26");
     expect(normalizeCsvFileName(payeeFileName("personal", "2026-12-01"))).toEqual({ ok: true, name: "RENT01DEC26.csv" });
   });
 

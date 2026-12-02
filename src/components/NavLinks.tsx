@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/instant", label: "Instant" },
   { href: "/personal", label: "Personal" },
   { href: "/karigar", label: "Karigar" },
+  { href: "/staff", label: "Staff" },
   { href: "/import", label: "Import" },
   { href: "/batches", label: "Batches" },
   { href: "/bene", label: "Bene Master" },

@@ -28,7 +28,7 @@ export function normalizeCsvFileName(input: string): FileNameResult {
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 /** Words at the start of the standard file name of each payee tab. */
-const PAYEE_FILE_PREFIX = { personal: "RENT", karigar: "KARIGAR" } as const;
+const PAYEE_FILE_PREFIX = { personal: "RENT", karigar: "KARIGAR", staff: "SALARY" } as const;
 
 /**
  * Standard file name of a Personal or Karigar file, without ".csv".

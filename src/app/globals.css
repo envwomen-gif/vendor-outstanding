@@ -71,6 +71,7 @@ tr.selected { background:var(--accentbg); }
 }
 @media (max-width: 600px) {
   main { padding:12px; } nav { padding:10px 12px; } .bar-row, .sheet { padding:8px 12px; } .quick .hint { margin-left:0; }
+  .staff { padding-bottom:180px; }
 }
 @media (prefers-reduced-motion: no-preference) { button, .chip { transition: background-color .12s, border-color .12s; } }
 
@@ -114,6 +115,29 @@ tr.selected { background:var(--accentbg); }
   .payee-row { grid-template-columns:1fr; }
   .payee-row .problem, .payee-row .note { grid-column:1; }
 }
+
+/* Staff salary files */
+.staff { padding-bottom:96px; }
+.staff-scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:16px; }
+.staff-table { table-layout:fixed; width:100%; min-width:1180px; }
+.staff-table .c-pay { width:44px; }
+.staff-table .c-code { width:56px; }
+.staff-table .c-name { width:210px; }
+.staff-table .c-amount { width:100px; }
+.staff-table .c-staff { width:280px; }
+.staff-table .c-account { width:200px; }
+.staff-table .c-ifsc { width:120px; }
+.staff-table .c-status { width:190px; }
+.staff-table th, .staff-table td { vertical-align:middle; overflow-wrap:anywhere; }
+.staff-table select { width:100%; min-width:0; }
+.staff-table tr.is-off { opacity:.55; }
+.badge.ok { color:var(--ok); background:var(--okbg); border-color:var(--ok); }
+.confirm { display:flex; gap:4px; align-items:center; margin-top:4px; font-size:12px; white-space:nowrap; }
+.staff-filter { display:flex; gap:4px; align-items:center; margin:0 0 12px; font-size:14px; }
+.review-matches { margin-top:12px; }
+.review-matches ul { margin:4px 0 0; padding-left:18px; }
+.confirm input { margin:0; }
+.stat.tone-warn { border-top-color:var(--warn); }
 
 /* File name step */
 .filename { display:flex; flex-wrap:wrap; align-items:flex-end; gap:6px 12px; margin-top:12px; }

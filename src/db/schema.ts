@@ -81,7 +81,7 @@ export const batch = pgTable("batch", {
   totalPaise: paise("total_paise").notNull(),
   status: text("status", { enum: ["active", "voided"] }).notNull().default("active"),
   /** bills: made from open bills on the Payments screen. instant: typed on the Instant screen, with no bill. */
-  kind: text("kind", { enum: ["bills", "instant", "personal", "karigar"] }).notNull().default("bills"),
+  kind: text("kind", { enum: ["bills", "instant", "personal", "karigar", "staff"] }).notNull().default("bills"),
   voidReason: text("void_reason"),
   voidedAt: timestamp("voided_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

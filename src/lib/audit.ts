@@ -7,6 +7,7 @@ export type AuditAction =
   | "batch.create"
   | "batch.void"
   | "batch.instant"
+  | "batch.staff"
   | "auth.login"
   | "auth.login_failed";
 

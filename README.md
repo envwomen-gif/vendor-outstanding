@@ -38,6 +38,17 @@ Two tests protect the layout:
 
 The fixture is built from the cell values of the BANK FORMAT sheet that the Google Sheets API returned. The API does not give the exact bytes that the Apps Script export writes. To remove all doubt, export one real file with the CSV menu and save it as a new fixture. If the real file has extra lines or a different width, the golden test will show the difference.
 
+## Staff salary files
+
+The Staff tab reads the monthly salary sheet (.xlsx, .xls or .csv). It finds the `Name` and `Net Amt` columns, then matches each employee to the `STAFF` tab of Bene Master.
+
+- An exact name match goes through.
+- Every other match is a suggestion. The person must tick **Confirm match** on each suggestion.
+- The screen blocks the bank file until every suggestion is confirmed.
+- The file uses payment type `PAY` and one bank line for each employee.
+
+The STAFF tab is read from `BENE_SHEET_ID`. Set `STAFF_SHEET_ID` only when the STAFF tab is in another spreadsheet.
+
 ## Setup
 
 Node 22 or newer is needed.
