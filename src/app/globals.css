@@ -1,7 +1,8 @@
-:root { --bg:#f4f6fb; --fg:#0f172a; --muted:#475569; --line:#d5dbe8; --border:#8592a8; --card:#ffffff; --accent:#2447c9; --on-accent:#ffffff; --accentbg:#e6ecfd; --accentfg:#1d3a9e; --warn:#8a4a00; --warnbg:#fff0d6; --bad:#a8201a; --badbg:#fde8e6; --ok:#0f6b3e; --okbg:#e3f6ea; --hint:#5b32b4; --hintbg:#efe9fc; --shadow:rgba(15,23,42,.12); }
-@media (prefers-color-scheme: dark) { :root { --bg:#0b1020; --fg:#e8edf7; --muted:#9aa7bf; --line:#27324f; --border:#5b6a88; --card:#131a2e; --accent:#8aa4ff; --on-accent:#0b1020; --accentbg:#17224a; --accentfg:#b4c4ff; --warn:#ffc15e; --warnbg:#2e2005; --bad:#ff9b94; --badbg:#34100e; --ok:#6ee7a0; --okbg:#0f2a1d; --hint:#c4b0ff; --hintbg:#241a45; --shadow:rgba(0,0,0,.5); } }
+:root { color-scheme:light; accent-color:var(--accent); --bg:#f4f6fb; --fg:#0f172a; --muted:#475569; --line:#d5dbe8; --border:#8592a8; --card:#ffffff; --accent:#2447c9; --on-accent:#ffffff; --accentbg:#e6ecfd; --accentfg:#1d3a9e; --warn:#8a4a00; --warnbg:#fff0d6; --bad:#a8201a; --badbg:#fde8e6; --ok:#0f6b3e; --okbg:#e3f6ea; --hint:#5b32b4; --hintbg:#efe9fc; --shadow:rgba(15,23,42,.12); }
 * { box-sizing: border-box; }
+html { background:var(--bg); }
 body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,sans-serif; }
+a { color:var(--accent); }
 nav { display:flex; gap:16px; align-items:center; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--card); flex-wrap:wrap; }
 nav a { color:var(--fg); text-decoration:none; padding:4px 10px; border-radius:6px; } nav a:hover { color:var(--accent); background:var(--accentbg); } nav a[aria-current="page"] { background:var(--accentbg); color:var(--accentfg); font-weight:600; } nav .grow { flex:1; }
 main { padding:24px; max-width:1400px; margin:0 auto; }
@@ -11,7 +12,7 @@ h1 { font-size:22px; margin:0 0 16px; } h2 { font-size:17px; margin:24px 0 8px; 
 table { border-collapse:collapse; width:100%; background:var(--card); } th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; } th { font-size:12px; color:var(--muted); text-transform:uppercase; position:sticky; top:0; background:var(--card); }
 td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
 button, .button { font:inherit; padding:6px 14px; border-radius:6px; border:1px solid var(--border); background:var(--card); color:var(--fg); cursor:pointer; text-decoration:none; display:inline-block; }
-button.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; } button:disabled { opacity:.5; cursor:not-allowed; }
+.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; } button.primary:disabled { background:var(--accentbg); border-color:var(--line); color:var(--muted); opacity:1; } button:disabled { opacity:.5; cursor:not-allowed; }
 input, select { font:inherit; padding:5px 8px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--fg); }
 input.amount { width:110px; text-align:right; }
 .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
@@ -41,7 +42,7 @@ tr.selected { background:var(--accentbg); }
 .party-name { border:0; background:none; padding:0; font-weight:600; text-align:left; }
 .bills { list-style:none; margin:0; padding:0; }
 .bill { display:grid; grid-template-columns:28px minmax(150px,1.2fr) minmax(170px,1fr) 110px minmax(270px,1.4fr) minmax(200px,1.2fr); gap:12px; align-items:center; padding:8px 12px; border-top:1px solid var(--line); }
-.bill.selected { background:var(--okbg); }
+.bill.selected { background:var(--accentbg); }
 .bill .num { text-align:right; font-variant-numeric:tabular-nums; }
 .bill .pay { display:flex; gap:8px; align-items:center; }
 
@@ -129,7 +130,7 @@ button.link { border:0; background:none; padding:0; color:var(--accent); text-de
 /* Status colors: brand = selected/primary, green = paid, amber = warning, red = overdue, violet = info */
 .bill { border-left:4px solid transparent; }
 .bill.overdue { border-left-color:var(--bad); }
-.bill.selected { border-left-color:var(--ok); }
+.bill.selected { border-left-color:var(--accent); }
 .stat { border-top:4px solid var(--accent); }
 .stat.tone-bad { border-top-color:var(--bad); }
 .stat.tone-ok { border-top-color:var(--ok); }
