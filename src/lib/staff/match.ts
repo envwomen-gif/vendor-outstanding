@@ -63,22 +63,11 @@ export function scoreName(a: string, b: string): number {
   return Math.max(sequence, jaccard, containment * 0.95, prefix);
 }
 
-function sameTokens(left: string, right: string): boolean {
-  const a = [...tokens(left)].sort();
-  const b = [...tokens(right)].sort();
-  if (a.length === 0 || a.length !== b.length) return false;
-  return a.every((part, index) => part === b[index]);
-}
-
-/** True when the salary name and the STAFF nickname or account name are the same after cleaning. */
+/** True when the salary name and the STAFF nickname or account name are exactly the same after cleaning. */
 export function isExactStaffMatch(salaryName: string, entry: StaffEntry): boolean {
   const name = normalizePersonName(salaryName);
   if (name === "") return false;
-  for (const candidate of [entry.nickname, entry.accountName]) {
-    const other = normalizePersonName(candidate);
-    if (name === other || sameTokens(name, other)) return true;
-  }
-  return false;
+  return name === normalizePersonName(entry.nickname) || name === normalizePersonName(entry.accountName);
 }
 
 /** The STAFF rows for the selector. The account number is cut to 4 digits. */

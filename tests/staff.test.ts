@@ -69,8 +69,11 @@ describe("salary sheet parser", () => {
 });
 
 describe("staff name matching", () => {
-  it("treats the same words in another order as exact", () => {
-    expect(isExactStaffMatch("SANJIVANI SANTOSH HEGISHTE", staffByNickname.get("SANJIVANI")!)).toBe(true);
+  it("marks the same words in another order as fuzzy", () => {
+    expect(isExactStaffMatch("SANJIVANI SANTOSH HEGISHTE", staffByNickname.get("SANJIVANI")!)).toBe(false);
+    const rows = matchSalaryRows([{ rowNumber: 2, employeeCode: "P10", name: "SANJIVANI SANTOSH HEGISHTE", amountPaise: 100 }], staff);
+    expect(rows[0]?.status).toBe("fuzzy");
+    expect(rows[0]?.confirmed).toBe(false);
     expect(normalizePersonName("SANJIVANI  SANTOSH HEGISHTE")).toBe("SANJIVANI SANTOSH HEGISHTE");
   });
 
