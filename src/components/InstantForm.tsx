@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createInstantBatchAction } from "@/app/actions";
 import { parseRupeesToPaise } from "@/lib/bank-csv";
+import { DEFAULT_PAYMENT_MODE, isPaymentMode, PAYMENT_MODES, type PaymentMode } from "@/lib/batch/payment-mode";
 import { formatDisplayDate, formatInr } from "@/lib/format";
 import type { InstantParty } from "@/lib/queries";
 import { DateField } from "./DateField";
@@ -35,6 +36,7 @@ function paiseOf(text: string): number | undefined {
 export function InstantForm({ parties, today }: { parties: InstantParty[]; today: string }) {
   const [rows, setRows] = useState<Row[]>([emptyRow(1)]);
   const [paidDate, setPaidDate] = useState(today);
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>(DEFAULT_PAYMENT_MODE);
   const [review, setReview] = useState(false);
   const [fileName, setFileName] = useState(defaultFileName(today));
   const [error, setError] = useState<{ message: string; details?: string[] } | null>(null);
@@ -99,7 +101,7 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
       reference: r.reference,
     }));
     start(async () => {
-      const result = await createInstantBatchAction(lines, fileName);
+      const result = await createInstantBatchAction(lines, fileName, paymentMode);
       if (result.ok) {
         // The batch page starts the download of the CSV file.
         window.location.href = `/batches/${result.data.batchId}?download=1`;
@@ -122,6 +124,22 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
         <label className="field">
           <span className="muted">Paid date</span>
           <DateField label="Paid date" value={paidDate} onChange={(iso) => { setReview(false); setPaidDate(iso); }} />
+        </label>
+        <label className="field">
+          <span className="muted">Payment mode (column B)</span>
+          <select
+            value={paymentMode}
+            onChange={(e) => {
+              if (!isPaymentMode(e.target.value)) return;
+              setReview(false);
+              setPaymentMode(e.target.value);
+            }}
+            aria-label="Payment mode, column B of the bank file"
+          >
+            {PAYMENT_MODES.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
         </label>
       </div>
 
@@ -209,13 +227,14 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
         <div className="card" role="status">
           <strong>Check before you make the file</strong>
           <table>
-            <thead><tr><th>Paid date</th><th>Party</th><th>Bank account</th><th>Reference</th><th className="num">Amount</th></tr></thead>
+            <thead><tr><th>Mode</th><th>Paid date</th><th>Party</th><th>Bank account</th><th>Reference</th><th className="num">Amount</th></tr></thead>
             <tbody>
               {filled.map((r) => {
                 const p = partyOf(r);
                 const o = p?.options.find((x) => x.key === r.bankKey);
                 return (
                   <tr key={r.id}>
+                    <td>{paymentMode}</td>
                     <td>{formatDisplayDate(paidDate)}</td>
                     <td>{p?.name}</td>
                     <td>{o?.accountName} <span className="muted small">{o?.ifsc} ····{o?.last4}</span></td>
@@ -224,7 +243,7 @@ export function InstantForm({ parties, today }: { parties: InstantParty[]; today
                   </tr>
                 );
               })}
-              <tr><td colSpan={4}><strong>Total</strong></td><td className="num"><strong>{formatInr(totalPaise)}</strong></td></tr>
+              <tr><td colSpan={5}><strong>Total</strong></td><td className="num"><strong>{formatInr(totalPaise)}</strong></td></tr>
             </tbody>
           </table>
           <FileNameField value={fileName} onChange={setFileName} today={today} disabled={pending} />

@@ -24,6 +24,29 @@ async function twinKeys(): Promise<string[]> {
   return (await loadBeneLookup(db)).optionsOf("TWIN ONE").map((o) => o.key);
 }
 
+describe("instant payment mode", () => {
+  const line = { softwareName: "MOHSHIN AKHTAR", amountPaise: 1_000_00, paidDate: TODAY, reference: "" };
+
+  async function columnB(options?: { paymentMode?: "ACH" | "PAY" }): Promise<{ csv: string; col: string[] }> {
+    const created = await createInstantBatch(db, [line], NOW, undefined, options);
+    const [row] = await db.select().from(batch).where(eq(batch.id, created.batchId));
+    const csv = row?.csv ?? "";
+    const col = csv.split("\n").filter((l) => l.startsWith("P,")).map((l) => l.split(",")[1] ?? "");
+    return { csv, col };
+  }
+
+  it("uses ACH when no mode is chosen", async () => {
+    expect((await columnB()).col).toEqual(["ACH"]);
+  });
+
+  it("puts the chosen mode in column B and keeps it in the saved CSV", async () => {
+    const { csv, col } = await columnB({ paymentMode: "PAY" });
+    expect(col).toEqual(["PAY"]);
+    const [row] = await db.select().from(batch);
+    expect(row?.csv).toBe(csv);
+  });
+});
+
 describe("instant payments", () => {
   it("makes a bank CSV in the locked template, saves the batch and changes no bill", async () => {
     const before = await db.select().from(bill);
