@@ -11,7 +11,7 @@ import { clearLoginFailures, isLoginBlocked, recordLoginFailure } from "@/lib/au
 import { BatchBlockedError, createBatch, previewBatch, voidBatch } from "@/lib/batch/service";
 import type { Evaluation, Selection } from "@/lib/batch/evaluate";
 import { BankCsvError } from "@/lib/bank-csv";
-import { createInstantBatch, type InstantLine, InstantPaymentError } from "@/lib/batch/instant";
+import { createInstantBatch, type InstantLine, InstantPaymentError, isPaymentMode } from "@/lib/batch/instant";
 import { cleanName } from "@/lib/bene/clean";
 import { createPayeeBatch, isPayeeKind, type PayeeInput, savePayees } from "@/lib/payees";
 import { refreshBene } from "@/lib/bene/service";
@@ -165,7 +165,7 @@ export async function voidBatchAction(batchId: string, reason: string): Promise<
 // ---------- instant payments ----------
 
 /** Make the bank CSV for payments with no bill. The browser input is checked again on the server. */
-export async function createInstantBatchAction(input: unknown, fileName?: string): Promise<ActionResult<{ batchId: string }>> {
+export async function createInstantBatchAction(input: unknown, fileName?: string, paymentMode?: unknown): Promise<ActionResult<{ batchId: string }>> {
   if (!Array.isArray(input)) return { ok: false, message: "The payments are not valid. Reload the page." };
   const lines: InstantLine[] = [];
   for (const raw of input as unknown[]) {
@@ -179,8 +179,13 @@ export async function createInstantBatchAction(input: unknown, fileName?: string
       reference: typeof r.reference === "string" ? r.reference : "",
     });
   }
+  if (paymentMode !== undefined && !isPaymentMode(paymentMode)) {
+    return { ok: false, message: "The payment mode is not valid. Choose ACH or PAY." };
+  }
   try {
-    const created = await createInstantBatch(getDb(), lines, new Date(), typeof fileName === "string" ? fileName : undefined);
+    const created = await createInstantBatch(getDb(), lines, new Date(), typeof fileName === "string" ? fileName : undefined, {
+      ...(paymentMode !== undefined ? { paymentMode } : {}),
+    });
     return { ok: true, data: { batchId: created.batchId } };
   } catch (error) {
     return fail(error);

@@ -7,13 +7,13 @@ import { cleanName } from "@/lib/bene/clean";
 import type { BeneLookup } from "@/lib/bene/master";
 import { loadBeneLookup } from "@/lib/bene/service";
 import { formatInr } from "@/lib/format";
+import { DEFAULT_PAYMENT_MODE, isPaymentMode, PAY_PRODUCT_CODE, PAYMENT_MODES, type PaymentMode } from "./payment-mode";
 
 /** Most lines in one instant batch. More lines belong on the Payments screen. */
 export const INSTANT_MAX_LINES = 50;
 /** Highest amount of one line: ₹10 crore. A bigger number is almost always a typing error. */
 export const INSTANT_MAX_PAISE = 10_00_00_000_00;
-/** Payment type (column B of the bank file) for Karigar and Staff payments. */
-export const PAY_PRODUCT_CODE = "PAY";
+export { DEFAULT_PAYMENT_MODE, isPaymentMode, PAY_PRODUCT_CODE, PAYMENT_MODES, type PaymentMode };
 
 /** Longest reference text. The bank column has limited space. */
 export const INSTANT_MAX_REFERENCE = 60;
@@ -131,7 +131,7 @@ export async function createInstantBatch(
   lines: readonly InstantLine[],
   now = new Date(),
   requestedFileName?: string,
-  options: { kind?: "instant" | "personal" | "karigar"; separateLines?: boolean } = {},
+  options: { kind?: "instant" | "personal" | "karigar"; separateLines?: boolean; paymentMode?: PaymentMode } = {},
 ): Promise<CreatedInstantBatch> {
   const kind = options.kind ?? "instant";
   const fileName = resolveCsvFileName(requestedFileName, now);
@@ -143,8 +143,8 @@ export async function createInstantBatch(
     result = buildBankCsv(
       paid,
       (name) => lookup.bankDetails(name),
-      // Karigar files use the payment type PAY. All other files keep ACH.
-      kind === "karigar" ? { productCode: PAY_PRODUCT_CODE } : {},
+      // Karigar files always use PAY. Other files use the mode that the person chose (ACH if none).
+      { productCode: kind === "karigar" ? PAY_PRODUCT_CODE : (options.paymentMode ?? DEFAULT_PAYMENT_MODE) },
     );
   } catch (error) {
     if (error instanceof BankCsvError) throw new InstantPaymentError(error.message);
@@ -186,6 +186,7 @@ export async function createInstantBatch(
 
     await writeAudit(tx, "batch.instant", "batch", created.id, {
       kind,
+      paymentMode: kind === "karigar" ? PAY_PRODUCT_CODE : (options.paymentMode ?? DEFAULT_PAYMENT_MODE),
       fileName,
       csvSha256,
       lines: result.lines.length,
